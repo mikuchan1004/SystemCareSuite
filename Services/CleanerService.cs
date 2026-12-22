@@ -1,3 +1,4 @@
+using Microsoft.Win32;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.ServiceProcess;
@@ -108,6 +109,14 @@ namespace SystemCareSuite.Services
             },
             new CleanerTargetItem
             {
+                Id = "steam_cache",
+                Category = "앱 캐시",
+                Title = "Steam 캐시 (htmlcache / httpcache / logs / dumps)",
+                Description = "Steam 내장 웹·HTTP 캐시 및 로그/덤프 정리 (게임·세이브·로그인 유지)",
+                IsSelected = true
+            },
+            new CleanerTargetItem
+            {
                 Id = "wer_thumb",
                 Category = "시스템",
                 Title = "오류 보고서 & 썸네일 캐시",
@@ -124,10 +133,18 @@ namespace SystemCareSuite.Services
             },
             new CleanerTargetItem
             {
+                Id = "ide_cache",
+                Category = "개발 환경",
+                Title = "에디터 / IDE 자체 캐시 (VS Code / Visual Studio / JetBrains)",
+                Description = "VS Code · Visual Studio · JetBrains의 임시 캐시 및 로그 정리 (설정·확장 유지)",
+                IsSelected = true
+            },
+            new CleanerTargetItem
+            {
                 Id = "pkg_cache",
                 Category = "개발 환경",
-                Title = "패키지 관리자 캐시 (NuGet / npm)",
-                Description = "로컬 NuGet(http-cache/v3-cache) 및 npm-cache 임시 패키지 캐시 정리",
+                Title = "패키지 관리자 캐시 (NuGet / npm / pip / pnpm / yarn)",
+                Description = "로컬 NuGet · npm · pip · uv · pnpm · yarn 임시 패키지 캐시 정리 (pnpm-store 제외)",
                 IsSelected = false
             },
             new CleanerTargetItem
@@ -216,6 +233,12 @@ namespace SystemCareSuite.Services
                         CollectBrowserCaches(categoryLabel, tid, results, maxPerCategory, ref targetCount, protectRecentFiles ? cutoffUtc : null, ref skippedRecent);
                         break;
 
+                    case "steam_cache":
+                        categoryLabel = "스팀 캐시";
+                        progress?.Report((i * 100.0 / idList.Count, " • Steam 캐시 스캔 중..."));
+                        CollectSteamCaches(categoryLabel, tid, results, maxPerCategory, ref targetCount, protectRecentFiles ? cutoffUtc : null, ref skippedRecent);
+                        break;
+
                     case "wer_thumb":
                         categoryLabel = "오류·썸네일";
                         progress?.Report((i * 100.0 / idList.Count, " • 오류 보고서 및 썸네일 캐시 스캔 중..."));
@@ -231,9 +254,15 @@ namespace SystemCareSuite.Services
                         }
                         break;
 
+                    case "ide_cache":
+                        categoryLabel = "IDE 캐시";
+                        progress?.Report((i * 100.0 / idList.Count, " • 에디터 / IDE 자체 캐시 스캔 중..."));
+                        CollectIdeCaches(categoryLabel, tid, results, maxPerCategory, ref targetCount, protectRecentFiles ? cutoffUtc : null, ref skippedRecent);
+                        break;
+
                     case "pkg_cache":
                         categoryLabel = "패키지 캐시";
-                        progress?.Report((i * 100.0 / idList.Count, " • NuGet / npm 패키지 캐시 스캔 중..."));
+                        progress?.Report((i * 100.0 / idList.Count, " • NuGet / npm / pip / pnpm / yarn 패키지 캐시 스캔 중..."));
                         CollectPackageCaches(categoryLabel, tid, results, maxPerCategory, ref targetCount);
                         break;
 
@@ -348,6 +377,90 @@ namespace SystemCareSuite.Services
             }
         }
 
+        private static List<string> GetIdeCacheDirectories()
+        {
+            var dirs = new List<string>();
+            string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+
+            // VS Code
+            string vsCodeBase = Path.Combine(appData, "Code");
+            foreach (string sub in new[] { "Cache", "CachedData", "CachedExtensionVSIXs", "Code Cache", "GPUCache", "logs" })
+            {
+                dirs.Add(Path.Combine(vsCodeBase, sub));
+            }
+
+            // Visual Studio (ComponentModelCache, ImageLibrary)
+            string vsLocalBase = Path.Combine(localAppData, "Microsoft", "VisualStudio");
+            if (Directory.Exists(vsLocalBase))
+            {
+                try
+                {
+                    foreach (var versionDir in new DirectoryInfo(vsLocalBase).GetDirectories())
+                    {
+                        if (IsReparsePoint(versionDir)) continue;
+                        dirs.Add(Path.Combine(versionDir.FullName, "ComponentModelCache"));
+                        dirs.Add(Path.Combine(versionDir.FullName, "ImageLibrary"));
+                    }
+                }
+                catch { }
+            }
+
+            // JetBrains IDE (LocalAppData caches & log only; %APPDATA%\JetBrains settings protected)
+            string jetBrainsLocalBase = Path.Combine(localAppData, "JetBrains");
+            if (Directory.Exists(jetBrainsLocalBase))
+            {
+                try
+                {
+                    foreach (var productDir in new DirectoryInfo(jetBrainsLocalBase).GetDirectories())
+                    {
+                        if (IsReparsePoint(productDir)) continue;
+                        dirs.Add(Path.Combine(productDir.FullName, "caches"));
+                        dirs.Add(Path.Combine(productDir.FullName, "log"));
+                    }
+                }
+                catch { }
+            }
+
+            return dirs;
+        }
+
+        private static void CollectIdeCaches(
+            string category,
+            string targetId,
+            List<CleanerFileItem> results,
+            int maxItems,
+            ref int targetCount,
+            DateTime? cutoffUtc,
+            ref int skippedRecent)
+        {
+            foreach (string dir in GetIdeCacheDirectories())
+            {
+                if (Directory.Exists(dir) && targetCount < maxItems)
+                {
+                    CollectFilesRecursive(new DirectoryInfo(dir), category, targetId, results, maxItems, ref targetCount, cutoffUtc, ref skippedRecent);
+                }
+            }
+        }
+
+        private static string[] GetPackageCacheDirectories()
+        {
+            string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            return
+            [
+                Path.Combine(localAppData, "NuGet", "v3-cache"),
+                Path.Combine(localAppData, "NuGet", "plugins-cache"),
+                Path.Combine(localAppData, "npm-cache"),
+                Path.Combine(appData, "npm-cache"),
+                Path.Combine(localAppData, "pip", "cache"),
+                Path.Combine(localAppData, "uv", "cache"),
+                Path.Combine(localAppData, "pnpm-cache"),
+                Path.Combine(localAppData, "pnpm", "cache"),
+                Path.Combine(localAppData, "Yarn", "Cache")
+            ];
+        }
+
         private static void CollectPackageCaches(
             string category,
             string targetId,
@@ -355,22 +468,83 @@ namespace SystemCareSuite.Services
             int maxItems,
             ref int targetCount)
         {
-            string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-            string[] dirs =
-            [
-                Path.Combine(localAppData, "NuGet", "v3-cache"),
-                Path.Combine(localAppData, "NuGet", "plugins-cache"),
-                Path.Combine(localAppData, "npm-cache"),
-                Path.Combine(appData, "npm-cache")
-            ];
-
             int dummySkipped = 0;
-            foreach (string dir in dirs)
+            foreach (string dir in GetPackageCacheDirectories())
             {
                 if (Directory.Exists(dir) && targetCount < maxItems)
                 {
                     CollectFilesRecursive(new DirectoryInfo(dir), category, targetId, results, maxItems, ref targetCount, null, ref dummySkipped);
+                }
+            }
+        }
+
+        private static string? GetSteamInstallPath()
+        {
+            static string? NormalizeCandidate(string? raw)
+            {
+                if (string.IsNullOrWhiteSpace(raw)) return null;
+                string normalized = raw.Trim().Replace('/', '\\');
+                return Directory.Exists(normalized) ? normalized : null;
+            }
+
+            try
+            {
+                using var hkcuKey = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam");
+                string? path = NormalizeCandidate(hkcuKey?.GetValue("SteamPath") as string);
+                if (path != null) return path;
+            }
+            catch { }
+
+            try
+            {
+                using var wowKey = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\WOW6432Node\Valve\Steam");
+                string? path = NormalizeCandidate(wowKey?.GetValue("InstallPath") as string);
+                if (path != null) return path;
+            }
+            catch { }
+
+            try
+            {
+                using var hklmKey = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Valve\Steam");
+                string? path = NormalizeCandidate(hklmKey?.GetValue("InstallPath") as string);
+                if (path != null) return path;
+            }
+            catch { }
+
+            return NormalizeCandidate(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Steam"));
+        }
+
+        private static List<string> GetSteamCacheDirectories()
+        {
+            var dirs = new List<string>();
+            string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            dirs.Add(Path.Combine(localAppData, "Steam", "htmlcache"));
+
+            string? steamPath = GetSteamInstallPath();
+            if (!string.IsNullOrWhiteSpace(steamPath))
+            {
+                dirs.Add(Path.Combine(steamPath, "appcache", "httpcache"));
+                dirs.Add(Path.Combine(steamPath, "logs"));
+                dirs.Add(Path.Combine(steamPath, "dumps"));
+            }
+
+            return dirs;
+        }
+
+        private static void CollectSteamCaches(
+            string category,
+            string targetId,
+            List<CleanerFileItem> results,
+            int maxItems,
+            ref int targetCount,
+            DateTime? cutoffUtc,
+            ref int skippedRecent)
+        {
+            foreach (string dir in GetSteamCacheDirectories())
+            {
+                if (Directory.Exists(dir) && targetCount < maxItems)
+                {
+                    CollectFilesRecursive(new DirectoryInfo(dir), category, targetId, results, maxItems, ref targetCount, cutoffUtc, ref skippedRecent);
                 }
             }
         }
@@ -463,10 +637,29 @@ namespace SystemCareSuite.Services
             AddRoot(Path.Combine(commonAppData, "Microsoft", "Windows", "WER", "ReportQueue"));
             AddRoot(Path.Combine(commonAppData, "Microsoft", "Windows", "WER", "ReportArchive"));
             AddRoot(Path.Combine(localAppData, "CrashDumps"));
-            AddRoot(Path.Combine(localAppData, "NuGet", "v3-cache"));
-            AddRoot(Path.Combine(localAppData, "NuGet", "plugins-cache"));
-            AddRoot(Path.Combine(localAppData, "npm-cache"));
-            AddRoot(Path.Combine(appData, "npm-cache"));
+
+            foreach (string pkgDir in GetPackageCacheDirectories())
+            {
+                AddRoot(pkgDir);
+            }
+
+            AddRoot(Path.Combine(appData, "Code"));
+            foreach (string ideDir in GetIdeCacheDirectories())
+            {
+                AddRoot(ideDir);
+            }
+
+            AddRoot(Path.Combine(localAppData, "Steam"));
+            string? steamPath = GetSteamInstallPath();
+            if (!string.IsNullOrWhiteSpace(steamPath))
+            {
+                AddRoot(steamPath);
+                AddRoot(Path.Combine(steamPath, "appcache"));
+            }
+            foreach (string steamDir in GetSteamCacheDirectories())
+            {
+                AddRoot(steamDir);
+            }
 
             if (!string.IsNullOrWhiteSpace(devRootPath))
             {

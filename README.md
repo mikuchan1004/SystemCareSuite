@@ -47,7 +47,7 @@
 2. **🧹 통합 시스템 & 개발 폴더 클리너**
    * **파일 단위 정밀 스캔 & 실시간 진행률**: 삭제 전 파일 목록을 확인하고 원하는 항목만 선택 정리할 수 있으며, 실시간 진행률 바와 2,500개 상한 초과 안내를 제공합니다.
    * **최근 24시간 파일 보호 & 설정 자동 저장**: 최근 수정된 임시/캐시 파일을 건너뛰는 안전 보호 옵션과 개발 폴더 경로·선택 범주를 `settings.json`에 자동 저장합니다.
-   * **지원 대상**: 사용자 임시 파일(`%TEMP%`), Windows 시스템 임시 파일(`Windows\Temp`), 프리패치(`Prefetch`), Windows 업데이트 캐시(`wuauserv` 제어 포함), 배달 최적화 캐시, 오류 보고서(WER)·썸네일 캐시, Chrome/Edge 브라우저 캐시, Discord 캐시, 개발 프로젝트 빌드 캐시(`bin`, `obj`, `.vs`), NuGet/npm 패키지 캐시, Windows 휴지통 비우기.
+   * **지원 대상**: 사용자 임시 파일(`%TEMP%`), Windows 시스템 임시 파일(`Windows\Temp`), 프리패치(`Prefetch`), Windows 업데이트 캐시(`wuauserv` 제어 포함), 배달 최적화 캐시, 오류 보고서(WER)·썸네일 캐시, Chrome/Edge 브라우저 캐시, Steam 캐시(`htmlcache`/`httpcache`/로그·덤프), Discord 캐시, 개발 프로젝트 빌드 캐시(`bin`, `obj`, `.vs`), 에디터/IDE 캐시(VS Code/Visual Studio/JetBrains), NuGet/npm/pip/uv/pnpm/yarn 패키지 캐시, Windows 휴지통 비우기.
 
 3. **🗂️ 레지스트리 스캐너 & 시작프로그램 관리**
    * 삭제된 프로그램의 유령 시작프로그램 항목, 빈 소프트웨어 잔상 키, MUI 캐시, 깨진 파일 확장자 연결을 정밀 진단 및 정리합니다.

@@ -235,8 +235,8 @@ namespace SystemCareSuite.Models
             "사용자 임시" or "시스템 임시" => AppBrushes.BadgeCyanBg,
             "프리패치" => AppBrushes.BadgeMintBg,
             "업데이트 캐시" or "배달 최적화" or "오류·썸네일" => AppBrushes.BadgeAmberBg,
-            "디스코드 캐시" or "브라우저 캐시" => AppBrushes.BadgePurpleBg,
-            "개발 캐시" or "패키지 캐시" => AppBrushes.BadgeCrimsonBg,
+            "디스코드 캐시" or "브라우저 캐시" or "스팀 캐시" => AppBrushes.BadgePurpleBg,
+            "개발 캐시" or "IDE 캐시" or "패키지 캐시" => AppBrushes.BadgeCrimsonBg,
             "휴지통" => AppBrushes.BadgeBlueBg,
             _ => AppBrushes.BadgeGrayBg
         };
@@ -246,8 +246,8 @@ namespace SystemCareSuite.Models
             "사용자 임시" or "시스템 임시" => AppBrushes.NeonCyan,
             "프리패치" => AppBrushes.NeonMint,
             "업데이트 캐시" or "배달 최적화" or "오류·썸네일" => AppBrushes.NeonAmber,
-            "디스코드 캐시" or "브라우저 캐시" => AppBrushes.NeonPurple,
-            "개발 캐시" or "패키지 캐시" => AppBrushes.NeonCrimson,
+            "디스코드 캐시" or "브라우저 캐시" or "스팀 캐시" => AppBrushes.NeonPurple,
+            "개발 캐시" or "IDE 캐시" or "패키지 캐시" => AppBrushes.NeonCrimson,
             "휴지통" => AppBrushes.NeonBlue,
             _ => AppBrushes.TextDefault
         };

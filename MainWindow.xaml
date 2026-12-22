@@ -438,8 +438,10 @@
                                 <ComboBoxItem Content="배달 최적화"/>
                                 <ComboBoxItem Content="디스코드 캐시"/>
                                 <ComboBoxItem Content="브라우저 캐시"/>
+                                <ComboBoxItem Content="스팀 캐시"/>
                                 <ComboBoxItem Content="오류·썸네일"/>
                                 <ComboBoxItem Content="개발 캐시"/>
+                                <ComboBoxItem Content="IDE 캐시"/>
                                 <ComboBoxItem Content="패키지 캐시"/>
                                 <ComboBoxItem Content="휴지통"/>
                             </ComboBox>
