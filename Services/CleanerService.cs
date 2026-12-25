@@ -574,6 +574,29 @@ namespace SystemCareSuite.Services
             }
         }
 
+        private static bool IsPathEqualOrUnder(string path, string baseDir)
+        {
+            string normPath = NormalizeDirPath(path);
+            string normBase = NormalizeDirPath(baseDir);
+            if (string.IsNullOrEmpty(normPath) || string.IsNullOrEmpty(normBase)) return false;
+
+            if (normPath.Equals(normBase, StringComparison.OrdinalIgnoreCase)) return true;
+
+            string prefix = normBase.EndsWith(Path.DirectorySeparatorChar)
+                ? normBase
+                : normBase + Path.DirectorySeparatorChar;
+            return normPath.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool OverlapsCurrentAppDirectory(string dirPath)
+        {
+            string normTarget = NormalizeDirPath(dirPath);
+            string normApp = NormalizeDirPath(AppContext.BaseDirectory);
+            if (string.IsNullOrEmpty(normTarget) || string.IsNullOrEmpty(normApp)) return false;
+
+            return IsPathEqualOrUnder(normTarget, normApp) || IsPathEqualOrUnder(normApp, normTarget);
+        }
+
         private static HashSet<string> BuildProtectedRootSet(string? devRootPath = null)
         {
             var roots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -666,6 +689,8 @@ namespace SystemCareSuite.Services
                 AddRoot(devRootPath);
             }
 
+            AddRoot(AppContext.BaseDirectory);
+
             return roots;
         }
 
@@ -676,6 +701,12 @@ namespace SystemCareSuite.Services
 
             string driveRoot = NormalizeDirPath(Path.GetPathRoot(norm) ?? string.Empty);
             if (!string.IsNullOrEmpty(driveRoot) && norm.Equals(driveRoot, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            string appDir = NormalizeDirPath(AppContext.BaseDirectory);
+            if (!string.IsNullOrEmpty(appDir) && IsPathEqualOrUnder(appDir, norm))
             {
                 return true;
             }
@@ -787,18 +818,40 @@ namespace SystemCareSuite.Services
             {
                 foreach (var sub in di.GetDirectories())
                 {
-                    if (IsReparsePoint(sub) || sub.FullName.Contains("SystemCareSuite", StringComparison.OrdinalIgnoreCase))
+                    if (IsReparsePoint(sub))
                         continue;
 
                     string name = sub.Name.ToLowerInvariant();
                     int dummySkipped = 0;
                     if (name is "bin" or "obj" or ".vs")
                     {
+                        if (OverlapsCurrentAppDirectory(sub.FullName))
+                            continue;
+
+                        int beforeCount = targetCount;
                         CollectFilesRecursive(sub, "개발 캐시", "dev_projects", results, maxItems, ref targetCount, null, ref dummySkipped);
+
+                        if (targetCount == beforeCount && targetCount < maxItems)
+                        {
+                            results.Add(new CleanerFileItem
+                            {
+                                Category = "개발 캐시",
+                                TargetId = "dev_projects",
+                                FileName = $"[빈 폴더] {sub.Name}",
+                                FullPath = sub.FullName,
+                                FileSizeBytes = 0,
+                                IsSelected = true,
+                                IsDirectory = true
+                            });
+                            targetCount++;
+                        }
                     }
                     else if (name is not "publish" and not ".git" and not "node_modules")
                     {
-                        CollectDevFilesRecursive(sub, results, maxItems, ref targetCount);
+                        if (!IsPathEqualOrUnder(NormalizeDirPath(sub.FullName), NormalizeDirPath(AppContext.BaseDirectory)))
+                        {
+                            CollectDevFilesRecursive(sub, results, maxItems, ref targetCount);
+                        }
                     }
 
                     if (targetCount >= maxItems) return;
@@ -838,6 +891,7 @@ namespace SystemCareSuite.Services
                 }
             }
 
+            var protectedRoots = BuildProtectedRootSet(devRootPath);
             long freedBytes = 0;
             int deleted = 0;
             int failed = 0;
@@ -863,6 +917,16 @@ namespace SystemCareSuite.Services
                         else
                         {
                             failed++;
+                        }
+                    }
+                    else if (item.IsDirectory && Directory.Exists(item.FullPath))
+                    {
+                        if (!IsProtectedDirectory(item.FullPath, protectedRoots) &&
+                            !OverlapsCurrentAppDirectory(item.FullPath) &&
+                            !Directory.EnumerateFiles(item.FullPath, "*", SearchOption.AllDirectories).Any())
+                        {
+                            Directory.Delete(item.FullPath, true);
+                            deleted++;
                         }
                     }
                     else if (File.Exists(item.FullPath))
@@ -895,20 +959,36 @@ namespace SystemCareSuite.Services
                 }
             }
 
-            // 빈 폴더 정리 시도 (시스템/캐시 루트 폴더는 보호)
-            var protectedRoots = BuildProtectedRootSet(devRootPath);
-            foreach (var dir in affectedDirs.OrderByDescending(d => d.Length))
+            // 빈 폴더 연쇄 정리 시도 (시스템/캐시 루트 폴더 및 현재 앱 실행 폴더 보호)
+            foreach (var startDir in affectedDirs.OrderByDescending(d => d.Length))
             {
-                try
+                string? current = startDir;
+                while (!string.IsNullOrEmpty(current))
                 {
-                    if (IsProtectedDirectory(dir, protectedRoots)) continue;
-
-                    if (Directory.Exists(dir) && !Directory.EnumerateFileSystemEntries(dir).Any())
+                    try
                     {
-                        Directory.Delete(dir, false);
+                        if (IsProtectedDirectory(current, protectedRoots)) break;
+                        if (!Directory.Exists(current)) break;
+                        if (Directory.EnumerateFileSystemEntries(current).Any()) break;
+
+                        string dirName = Path.GetFileName(NormalizeDirPath(current));
+                        Directory.Delete(current, false);
+
+                        // 개발 빌드 폴더(bin/obj/.vs) 자체를 지웠으면 상위 프로젝트 폴더는 건드리지 않음
+                        if (dirName.Equals("bin", StringComparison.OrdinalIgnoreCase) ||
+                            dirName.Equals("obj", StringComparison.OrdinalIgnoreCase) ||
+                            dirName.Equals(".vs", StringComparison.OrdinalIgnoreCase))
+                        {
+                            break;
+                        }
+
+                        current = Directory.GetParent(current)?.FullName;
+                    }
+                    catch
+                    {
+                        break;
                     }
                 }
-                catch { }
             }
 
             if (sc != null)

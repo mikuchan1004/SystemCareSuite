@@ -227,6 +227,7 @@ namespace SystemCareSuite.Models
         public string FileName { get; set; } = string.Empty;
         public string FullPath { get; set; } = string.Empty;
         public long FileSizeBytes { get; set; }
+        public bool IsDirectory { get; set; }
         public string FileSizeText => CleanerTargetItem.FormatBytes(FileSizeBytes);
         public string DirectoryPath => Path.GetDirectoryName(FullPath) ?? string.Empty;
 
