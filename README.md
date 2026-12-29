@@ -9,7 +9,7 @@
   <a href="https://github.com/mikuchan1004/SystemCareSuite/releases">
     <img src="https://img.shields.io/github/downloads/mikuchan1004/SystemCareSuite/total?style=for-the-badge&logo=github&logoColor=white&label=Downloads&color=86EFAC" alt="GitHub Downloads" />
   </a>
-  <a href="https://www.virustotal.com/gui/file/4e796e2fb6456c39f0ff189402661ed98d466ea15273c85d0e77f1b02c6359bc?nocache">
+  <a href="https://www.virustotal.com/gui/file/dd8d70a4093e517380e21c4a1fa44f89973ebced5a481920b4bc0ef0632b7b88">
     <img src="https://img.shields.io/badge/VirusTotal-Safe%20%26%20Clean-22C55E?style=for-the-badge&logo=virustotal&logoColor=white" alt="VirusTotal Safe & Clean" />
   </a>
   <img src="https://img.shields.io/badge/Windows-10%2F11%20x64-0078D4?style=for-the-badge" alt="Windows 10/11 x64" />
@@ -34,8 +34,7 @@
 
 ### 🖼️ 스크린샷 (Screenshot)
 
-<img width="1488" height="804" alt="image" src="https://github.com/user-attachments/assets/f457dced-69f6-48cd-a548-824b0430564c" />
-
+<img width="1488" height="812" alt="image" src="https://github.com/user-attachments/assets/91e667fd-fbea-47a1-9d77-b777062f25d9" />
 
 ### ✨ 주요 기능 (Key Features)
 
