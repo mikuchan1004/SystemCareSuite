@@ -17,6 +17,10 @@
         Foreground="{StaticResource TextPrimaryBrush}"
         Closed="Window_Closed">
 
+    <Window.TaskbarItemInfo>
+        <TaskbarItemInfo x:Name="TaskbarInfo" ProgressState="None" ProgressValue="0"/>
+    </Window.TaskbarItemInfo>
+
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="276"/>
@@ -29,13 +33,13 @@
                    Stretch="UniformToFill"
                    HorizontalAlignment="Center"
                    VerticalAlignment="Top"
-                   Opacity="0.24"/>
+                   Opacity="0.28"/>
             <Border>
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
-                        <GradientStop Color="#150B0F17" Offset="0"/>
-                        <GradientStop Color="#880B0F17" Offset="0.78"/>
-                        <GradientStop Color="#DD0B0F17" Offset="1"/>
+                        <GradientStop Color="#20080C14" Offset="0"/>
+                        <GradientStop Color="#99080C14" Offset="0.72"/>
+                        <GradientStop Color="#EB080C14" Offset="1"/>
                     </LinearGradientBrush>
                 </Border.Background>
             </Border>
@@ -61,9 +65,12 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" Width="44" Height="44" CornerRadius="10"
-                            Background="#162436" BorderBrush="{StaticResource NeonCyanBrush}" BorderThickness="1.5"
+                    <Border Grid.Column="0" Width="46" Height="46" CornerRadius="12"
+                            Background="#16263A" BorderBrush="{StaticResource NeonCyanBrush}" BorderThickness="1.5"
                             Margin="0,0,12,0">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#00F0FF" BlurRadius="10" ShadowDepth="0" Opacity="0.35"/>
+                        </Border.Effect>
                         <TextBlock Text="🛡️" FontSize="20" Padding="2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -74,7 +81,7 @@
 
                 <!-- Navigation Menu -->
                 <StackPanel Grid.Row="2">
-                    <TextBlock Text="CORE MODULES" FontSize="11" FontWeight="Bold" Foreground="#586574" Margin="8,0,0,8"/>
+                    <TextBlock Text="메뉴" FontSize="11" FontWeight="Bold" Foreground="#586574" Margin="8,0,0,8"/>
 
                     <RadioButton x:Name="NavDashboard" Style="{StaticResource NavTabStyle}" IsChecked="True" Checked="NavTab_Checked">
                         <Grid>
@@ -83,7 +90,7 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="📊" FontSize="15" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                            <TextBlock Grid.Column="1" Text="대시보드 &amp; RAM 부스트" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                            <TextBlock Grid.Column="1" Text="대시보드 &amp; 메모리 정리" VerticalAlignment="Center" Margin="4,0,0,0"/>
                         </Grid>
                     </RadioButton>
 
@@ -94,7 +101,7 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="🧹" FontSize="15" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                            <TextBlock Grid.Column="1" Text="시스템 &amp; 개발 클리너" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                            <TextBlock Grid.Column="1" Text="불필요한 파일 정리" VerticalAlignment="Center" Margin="4,0,0,0"/>
                         </Grid>
                     </RadioButton>
 
@@ -116,20 +123,24 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="📦" FontSize="15" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                            <TextBlock Grid.Column="1" Text="WinSxS 저장소 관리" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                            <TextBlock Grid.Column="1" Text="업데이트 백업 정리" VerticalAlignment="Center" Margin="4,0,0,0"/>
                         </Grid>
                     </RadioButton>
                 </StackPanel>
 
                 <!-- Sidebar Footer Info -->
-                <Border Grid.Row="3" Background="#151E2E" CornerRadius="10" Padding="14,12" BorderBrush="#243147" BorderThickness="1">
+                <Border Grid.Row="3" Background="#99101929" CornerRadius="12" Padding="14,12" BorderBrush="#26FFFFFF" BorderThickness="1">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="⚡" FontSize="12" Foreground="{StaticResource NeonMintBrush}" Margin="0,0,5,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="관리자 권한 활성화됨" FontSize="12" FontWeight="Bold" Foreground="{StaticResource NeonMintBrush}" VerticalAlignment="Center"/>
+                            <Ellipse Width="7" Height="7" Fill="{StaticResource NeonMintBrush}" Margin="0,0,6,0" VerticalAlignment="Center">
+                                <Ellipse.Effect>
+                                    <DropShadowEffect Color="#00E5A3" BlurRadius="6" ShadowDepth="0" Opacity="0.8"/>
+                                </Ellipse.Effect>
+                            </Ellipse>
+                            <TextBlock Text="관리자 권한으로 실행 중" FontSize="12" FontWeight="Bold" Foreground="{StaticResource NeonMintBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
-                        <TextBlock x:Name="TxtSidebarUptime" Text="Uptime: 00:00:00" FontSize="12" Foreground="#8B949E" Margin="0,6,0,0"/>
-                        <TextBlock x:Name="TxtSidebarVersion" Text="v1.1.3 · .NET 8.0 Portable" FontSize="11" Foreground="#586574" Margin="0,4,0,0"/>
+                        <TextBlock x:Name="TxtSidebarUptime" Text="가동 시간: 00:00:00" FontSize="12" Foreground="#96A3B3" Margin="0,7,0,0"/>
+                        <TextBlock x:Name="TxtSidebarVersion" Text="v1.1.3 · .NET 8.0 Portable" FontSize="11" Foreground="#5E6E85" Margin="0,4,0,0"/>
                     </StackPanel>
                 </Border>
             </Grid>
@@ -157,9 +168,9 @@
                     <StackPanel Grid.Column="0" Margin="0,0,16,0">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="📊" FontSize="21" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="실시간 시스템 대시보드 &amp; 메모리 최적화" FontSize="22" FontWeight="ExtraBold" Foreground="#F0F6FC" VerticalAlignment="Center"/>
+                            <TextBlock Text="시스템 상태 &amp; 메모리 정리" FontSize="22" FontWeight="ExtraBold" Foreground="#F0F6FC" VerticalAlignment="Center"/>
                         </StackPanel>
-                        <TextBlock Text="CPU·RAM·디스크 리소스 상태를 실시간 추적하고 유휴 물리 메모리를 즉시 확보합니다." FontSize="13" Foreground="#8B949E" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                        <TextBlock Text="CPU·메모리·저장공간 상태를 실시간으로 확인하고, 사용하지 않는 메모리를 바로 정리합니다." FontSize="13" Foreground="#8B949E" Margin="0,5,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button x:Name="BtnRamExclusionSettings"
@@ -169,13 +180,13 @@
                                 VerticalAlignment="Center"
                                 Margin="0,0,10,0"
                                 Click="BtnRamExclusionSettings_Click"
-                                Content="🛡️ 부스트 제외 앱 설정"/>
+                                Content="🛡️ 제외할 앱 설정"/>
                         <Button x:Name="BtnQuickRamBoost"
                                 Style="{StaticResource NeonActionButton}"
                                 Background="{StaticResource NeonMintBrush}"
                                 VerticalAlignment="Center"
                                 Click="BtnRamBoost_Click"
-                                Content="⚡ 원클릭 RAM 메모리 부스트"/>
+                                Content="⚡ 원클릭 메모리 정리"/>
                     </StackPanel>
                 </Grid>
 
@@ -183,55 +194,98 @@
                 <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,18">
                     <!-- CPU Card -->
                     <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,8,0">
-                        <StackPanel>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="CPU 프로세서 부하" FontSize="13" FontWeight="SemiBold" Foreground="#8B949E"/>
-                                <TextBlock Grid.Column="1" x:Name="TxtCoreCount" Text="Threads" FontSize="12" FontWeight="SemiBold" Foreground="#00F0FF"/>
+                        <Grid VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Circular Ring Gauge (CPU) -->
+                            <Grid Grid.Column="0" Width="92" Height="92" Margin="0,0,16,0" VerticalAlignment="Center">
+                                <Ellipse Width="83" Height="83"
+                                         HorizontalAlignment="Center" VerticalAlignment="Center"
+                                         Stroke="#243248" StrokeThickness="9"/>
+                                <Path x:Name="ArcCpu"
+                                      Stroke="#00F0FF" StrokeThickness="9"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round">
+                                    <Path.Effect>
+                                        <DropShadowEffect Color="#00F0FF" BlurRadius="10" ShadowDepth="0" Opacity="0.45"/>
+                                    </Path.Effect>
+                                </Path>
+                                <TextBlock x:Name="TxtCpuPercent" Text="0.0%"
+                                           FontSize="17" FontWeight="ExtraBold" Foreground="#00F0FF"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Padding="0"/>
                             </Grid>
-                            <TextBlock x:Name="TxtCpuPercent" Text="0.0%" FontSize="30" FontWeight="ExtraBold" Foreground="#00F0FF" Margin="0,8,0,8"/>
-                            <ProgressBar x:Name="PbCpu" Height="8" Minimum="0" Maximum="100" Value="0" Background="#0D131F" Foreground="#00F0FF" BorderThickness="0"/>
-                            <TextBlock x:Name="TxtCpuSub" Text="실시간 프로세서 활성 상태" FontSize="12" Foreground="#8B949E" Margin="0,8,0,0"/>
-                        </StackPanel>
+
+                            <!-- Right Details -->
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="CPU 사용량" FontSize="13.5" FontWeight="SemiBold" Foreground="#8B949E"/>
+                                <Border HorizontalAlignment="Left" Background="#1A2C3B" BorderBrush="#3300F0FF" BorderThickness="1"
+                                        CornerRadius="5" Padding="7,2" Margin="0,6,0,6">
+                                    <TextBlock x:Name="TxtCoreCount" Text="작업 스레드" FontSize="11.5" FontWeight="SemiBold" Foreground="#00F0FF" Padding="0"/>
+                                </Border>
+                                <TextBlock x:Name="TxtCpuSub" Text="실시간 CPU 사용 상태" FontSize="12" Foreground="#8B949E" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Grid>
                     </Border>
 
                     <!-- RAM Card -->
                     <Border Style="{StaticResource CardBorderStyle}" Margin="4,0,4,0">
-                        <StackPanel>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="물리 메모리 (RAM)" FontSize="13" FontWeight="SemiBold" Foreground="#8B949E"/>
-                                <TextBlock Grid.Column="1" x:Name="TxtRamBadge" Text="정상" FontSize="12" FontWeight="Bold" Foreground="#00E5A3"/>
+                        <Grid VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Circular Ring Gauge (RAM) -->
+                            <Grid Grid.Column="0" Width="92" Height="92" Margin="0,0,16,0" VerticalAlignment="Center">
+                                <Ellipse Width="83" Height="83"
+                                         HorizontalAlignment="Center" VerticalAlignment="Center"
+                                         Stroke="#243248" StrokeThickness="9"/>
+                                <Path x:Name="ArcRam"
+                                      Stroke="#00E5A3" StrokeThickness="9"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round">
+                                    <Path.Effect>
+                                        <DropShadowEffect x:Name="ArcRamGlow" Color="#00E5A3" BlurRadius="10" ShadowDepth="0" Opacity="0.45"/>
+                                    </Path.Effect>
+                                </Path>
+                                <TextBlock x:Name="TxtRamPercent" Text="0.0%"
+                                           FontSize="17" FontWeight="ExtraBold" Foreground="#00E5A3"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Padding="0"/>
                             </Grid>
-                            <TextBlock x:Name="TxtRamPercent" Text="0.0%" FontSize="30" FontWeight="ExtraBold" Foreground="#00E5A3" Margin="0,8,0,8"/>
-                            <ProgressBar x:Name="PbRam" Height="8" Minimum="0" Maximum="100" Value="0" Background="#0D131F" Foreground="#00E5A3" BorderThickness="0"/>
-                            <TextBlock x:Name="TxtRamDetail" Text="0.0 GB / 0.0 GB (여유 0.0 GB)" FontSize="12" Foreground="#8B949E" Margin="0,8,0,0" TextWrapping="Wrap"/>
-                        </StackPanel>
+
+                            <!-- Right Details -->
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="메모리 (RAM) 사용량" FontSize="13.5" FontWeight="SemiBold" Foreground="#8B949E"/>
+                                <Border x:Name="RamBadgeBorder" HorizontalAlignment="Left" Background="#162E29" BorderBrush="#3300E5A3" BorderThickness="1"
+                                        CornerRadius="5" Padding="7,2" Margin="0,6,0,6">
+                                    <TextBlock x:Name="TxtRamBadge" Text="정상" FontSize="11.5" FontWeight="Bold" Foreground="#00E5A3" Padding="0"/>
+                                </Border>
+                                <TextBlock x:Name="TxtRamDetail" Text="0.0 GB / 0.0 GB (여유 0.0 GB)" FontSize="12" Foreground="#8B949E" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Grid>
                     </Border>
 
                     <!-- System Uptime & Boost Status Card -->
                     <Border Style="{StaticResource CardBorderStyle}" Margin="8,0,0,0">
-                        <StackPanel>
+                        <StackPanel VerticalAlignment="Center">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="시스템 업타임 &amp; 부스트" FontSize="13" FontWeight="SemiBold" Foreground="#8B949E"/>
-                                <CheckBox Grid.Column="1" x:Name="ChkAutoRamBoost" Content="88%↑ 자동 부스트"
-                                          FontSize="11.5" FontWeight="SemiBold" Foreground="#00F0FF"
-                                          VerticalAlignment="Center" VerticalContentAlignment="Center" Cursor="Hand"
+                                <TextBlock Grid.Column="0" Text="시스템 가동 시간 &amp; 자동 정리" FontSize="13.5" FontWeight="SemiBold" Foreground="#8B949E" VerticalAlignment="Center"/>
+                                <CheckBox Grid.Column="1" x:Name="ChkAutoRamBoost" Style="{StaticResource ToggleSwitchCheckBox}"
+                                          Content="88%↑ 자동" FontSize="11.5" FontWeight="SemiBold"
+                                          VerticalAlignment="Center"
+                                          ToolTip="메모리 사용량이 88%를 넘으면 자동으로 정리합니다"
                                           Checked="ChkAutoRamBoost_Changed" Unchecked="ChkAutoRamBoost_Changed"/>
                             </Grid>
-                            <TextBlock x:Name="TxtUptimeMain" Text="00:00:00" FontSize="26" FontWeight="ExtraBold" Foreground="#F0F6FC" Margin="0,10,0,8"/>
-                            <Border Background="#990E1420" CornerRadius="6" Padding="10,7" BorderBrush="#33FFFFFF" BorderThickness="1">
-                                <TextBlock x:Name="TxtRamBoostResult" Text="💡 상단 버튼으로 유휴 RAM을 정리하세요" FontSize="11.5" Foreground="#00E5A3" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="TxtUptimeMain" Text="00:00:00" FontSize="28" FontWeight="ExtraBold" Foreground="#F0F6FC" Margin="0,10,0,10"/>
+                            <Border Background="#990A101A" CornerRadius="8" Padding="10,7" BorderBrush="#26FFFFFF" BorderThickness="1">
+                                <TextBlock x:Name="TxtRamBoostResult" Text="💡 위 버튼을 누르면 사용하지 않는 메모리를 정리합니다" FontSize="11.5" Foreground="#00E5A3" TextWrapping="Wrap"/>
                             </Border>
                         </StackPanel>
                     </Border>
@@ -259,7 +313,7 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock Text="💾" FontSize="15" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                    <TextBlock Text="로컬 스토리지 드라이브 상태" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
+                                    <TextBlock Text="저장공간 (드라이브) 상태" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
                                 </StackPanel>
                                 <Button Grid.Column="1" Content="🔄 새로고침" Style="{StaticResource OutlineActionButton}" Padding="12,5" FontSize="12" Click="BtnRefreshDrives_Click"/>
                             </Grid>
@@ -268,7 +322,7 @@
                                 <ItemsControl x:Name="IcDrives">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border Background="#990E1420" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,4,10"
+                                            <Border Style="{StaticResource InteractiveRowCardStyle}" Padding="14,12" Margin="0,0,6,10"
                                                     Cursor="Hand" MouseLeftButtonDown="DriveCard_MouseLeftButtonDown" ToolTip="클릭하여 탐색기에서 드라이브 열기">
                                                 <StackPanel>
                                                     <Grid Margin="0,0,0,6">
@@ -280,7 +334,7 @@
                                                         <TextBlock Grid.Column="1" Text="{Binding PercentText}" FontSize="13.5" FontWeight="Bold" Foreground="{Binding BarBrush}"/>
                                                     </Grid>
                                                     <ProgressBar Height="8" Minimum="0" Maximum="100" Value="{Binding UsagePercent, Mode=OneWay}"
-                                                                 Background="#44FFFFFF" Foreground="{Binding BarBrush}" BorderThickness="0" Margin="0,2,0,6"/>
+                                                                 Background="#2A3A54" Foreground="{Binding BarBrush}" BorderThickness="0" Margin="0,2,0,7"/>
                                                     <TextBlock Text="{Binding UsageText}" FontSize="12" Foreground="#B8C4D0"/>
                                                 </StackPanel>
                                             </Border>
@@ -305,7 +359,7 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
                                     <TextBlock Text="🔥" FontSize="15" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                    <TextBlock Text="메모리 상위 프로세스 (TOP 6)" FontSize="14.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                                    <TextBlock Text="메모리 사용 상위 앱 (TOP 6)" FontSize="14.5" FontWeight="Bold" VerticalAlignment="Center"/>
                                 </StackPanel>
                                 <Button Grid.Column="1" Content="🔄 갱신" Style="{StaticResource OutlineActionButton}" Padding="12,5" FontSize="12" Click="BtnRefreshProcs_Click"/>
                             </Grid>
@@ -314,15 +368,14 @@
                                 <ItemsControl x:Name="IcTopProcesses">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border Background="#990E1420" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="0,0,4,8"
-                                                    Cursor="Hand" Tag="{Binding}" ToolTip="우클릭: RAM 제외 추가 · 파일 위치 열기 · 프로세스 종료">
+                                            <Border Style="{StaticResource InteractiveRowCardStyle}" Padding="12,9" Margin="0,0,6,8"
+                                                    Cursor="Hand" Tag="{Binding}" ToolTip="우클릭: 정리 제외 추가 · 폴더 열기 · 프로그램 종료">
                                                 <Border.ContextMenu>
-                                                    <ContextMenu Background="#151E2E" Foreground="#F0F6FC" BorderBrush="#30405A"
-                                                                 Opened="ProcContextMenu_Opened" Closed="ProcContextMenu_Closed">
-                                                        <MenuItem Header="🛡️ RAM 부스트 제외 목록에 추가" Click="ProcMenuExclude_Click"/>
-                                                        <MenuItem Header="📂 실행 파일 위치 열기" Click="ProcMenuOpenLocation_Click"/>
+                                                    <ContextMenu Opened="ProcContextMenu_Opened" Closed="ProcContextMenu_Closed">
+                                                        <MenuItem Header="🛡️ 메모리 정리 제외 목록에 추가" Click="ProcMenuExclude_Click"/>
+                                                        <MenuItem Header="📂 설치된 폴더 열기" Click="ProcMenuOpenLocation_Click"/>
                                                         <Separator Background="#30405A"/>
-                                                        <MenuItem Header="🛑 프로세스 종료" Foreground="#FF4D6D" Click="ProcMenuKill_Click"/>
+                                                        <MenuItem Header="🛑 프로그램 종료" Foreground="#FF4D6D" Click="ProcMenuKill_Click"/>
                                                     </ContextMenu>
                                                 </Border.ContextMenu>
                                                 <Grid>
@@ -369,12 +422,12 @@
                     <StackPanel Grid.Column="0" Margin="0,0,16,0">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="🧹" FontSize="21" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="통합 시스템 &amp; 개발 폴더 클리너" FontSize="22" FontWeight="ExtraBold" Foreground="#F0F6FC" VerticalAlignment="Center"/>
+                            <TextBlock Text="불필요한 파일 정리" FontSize="22" FontWeight="ExtraBold" Foreground="#F0F6FC" VerticalAlignment="Center"/>
                         </StackPanel>
-                        <TextBlock Text="임시/캐시/개발 빌드 파일을 파일 단위로 정밀 스캔하고, 지울 파일들을 직접 골라서 안전하게 소탕합니다." FontSize="13" Foreground="#8B949E" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                        <TextBlock Text="임시 파일과 오래된 캐시를 검사하고, 삭제할 파일만 직접 선택해 안전하게 정리합니다." FontSize="13" Foreground="#8B949E" Margin="0,5,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="BtnScanCleaner" Style="{StaticResource OutlineActionButton}" BorderBrush="#00F0FF" Foreground="#00F0FF" Content="🔍 파일 정밀 스캔" Margin="0,0,10,0" Click="BtnScanCleaner_Click"/>
+                        <Button x:Name="BtnScanCleaner" Style="{StaticResource OutlineActionButton}" BorderBrush="#00F0FF" Foreground="#00F0FF" Content="🔍 파일 검사" Margin="0,0,10,0" Click="BtnScanCleaner_Click"/>
                         <Button x:Name="BtnRunCleaner" Style="{StaticResource NeonActionButton}" Background="{StaticResource NeonMintBrush}" Content="🧹 선택한 파일 삭제" Click="BtnRunCleaner_Click"/>
                     </StackPanel>
                 </Grid>
@@ -398,7 +451,6 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="📂 개발 폴더 경로:" FontSize="13" FontWeight="SemiBold" Foreground="#8B949E" VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <TextBox Grid.Column="1" x:Name="TxtDevRootPath" Text="F:\Project"
-                                     Background="#0B0F17" Foreground="#F0F6FC" BorderBrush="#30405A" BorderThickness="1"
                                      Padding="8,4" FontSize="13" VerticalContentAlignment="Center"
                                      LostFocus="TxtDevRootPath_LostFocus"/>
                             <Button Grid.Column="2" Content="폴더 변경..." Style="{StaticResource OutlineActionButton}" Padding="10,4" FontSize="12" Margin="8,0,10,0" Click="BtnBrowseDevRoot_Click"/>
@@ -406,14 +458,14 @@
                             <CheckBox Grid.Column="3" x:Name="ChkProtectRecentFiles" Content="🛡️ 최근 24시간 파일 보호"
                                       IsChecked="True" FontSize="12.5" FontWeight="SemiBold" Foreground="#00E5A3"
                                       VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="4,0,10,0" Cursor="Hand"
-                                      ToolTip="임시/캐시 폴더에서 최근 24시간 이내에 수정된 파일은 안전을 위해 건너뜁니다."
+                                      ToolTip="최근 24시간 내에 수정된 임시 파일은 사용 중일 수 있어 안전하게 건너뜁니다."
                                       Checked="ChkProtectRecentFiles_Changed" Unchecked="ChkProtectRecentFiles_Changed"/>
 
                             <!-- View Mode Sub-tabs -->
                             <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
-                                <RadioButton x:Name="RbCleanerTabFiles" Content="📋 검출 파일 목록" Style="{StaticResource OutlineTabRadioStyle}" IsChecked="True" Checked="CleanerSubTab_Checked" Margin="0,0,6,0"/>
-                                <RadioButton x:Name="RbCleanerTabTargets" Content="🗂️ 스캔 대상 범주" Style="{StaticResource OutlineTabRadioStyle}" Checked="CleanerSubTab_Checked" Margin="0,0,6,0"/>
-                                <RadioButton x:Name="RbCleanerTabLog" Content="🖥️ 작업 로그" Style="{StaticResource OutlineTabRadioStyle}" Checked="CleanerSubTab_Checked"/>
+                                <RadioButton x:Name="RbCleanerTabFiles" Content="📋 검사된 파일 목록" Style="{StaticResource OutlineTabRadioStyle}" IsChecked="True" Checked="CleanerSubTab_Checked" Margin="0,0,6,0"/>
+                                <RadioButton x:Name="RbCleanerTabTargets" Content="🗂️ 정리 대상 선택" Style="{StaticResource OutlineTabRadioStyle}" Checked="CleanerSubTab_Checked" Margin="0,0,6,0"/>
+                                <RadioButton x:Name="RbCleanerTabLog" Content="🖥️ 작업 기록" Style="{StaticResource OutlineTabRadioStyle}" Checked="CleanerSubTab_Checked"/>
                             </StackPanel>
                         </Grid>
 
@@ -448,7 +500,6 @@
 
                             <TextBlock Grid.Column="2" Text="검색:" FontSize="13" FontWeight="SemiBold" Foreground="#8B949E" VerticalAlignment="Center" Margin="14,0,8,0"/>
                             <TextBox Grid.Column="3" x:Name="TxtCleanerSearch"
-                                     Background="#0B0F17" Foreground="#F0F6FC" BorderBrush="#30405A" BorderThickness="1"
                                      Padding="8,4" FontSize="12.5" VerticalContentAlignment="Center"
                                      TextChanged="TxtCleanerSearch_TextChanged"/>
 
@@ -458,12 +509,12 @@
                             </StackPanel>
 
                             <StackPanel Grid.Column="6" Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock x:Name="TxtCleanerStatus" Text="스캔 대기 중" FontSize="13" FontWeight="Bold" Foreground="#00F0FF" Margin="0,0,14,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="검출: " FontSize="13" Foreground="#8B949E" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtCleanerStatus" Text="대기 중" FontSize="13" FontWeight="Bold" Foreground="#00F0FF" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="발견: " FontSize="13" Foreground="#8B949E" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="TxtCleanerTotalCount" Text="0개" FontSize="13.5" FontWeight="Bold" Foreground="#F0F6FC" Margin="0,0,12,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="선택됨: " FontSize="13" Foreground="#8B949E" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="TxtCleanerSelectedCount" Text="0개" FontSize="13.5" FontWeight="Bold" Foreground="#00F0FF" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="확보 예정: " FontSize="13" Foreground="#8B949E" VerticalAlignment="Center"/>
+                                <TextBlock Text="정리 예정: " FontSize="13" Foreground="#8B949E" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="TxtCleanerEstimatedTotal" Text="0 B" FontSize="14.5" FontWeight="ExtraBold" Foreground="#00E5A3" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Grid>
@@ -480,10 +531,11 @@
                                       CanUserAddRows="False"
                                       HeadersVisibility="Column"
                                       GridLinesVisibility="Horizontal"
-                                      HorizontalGridLinesBrush="#26FFFFFF"
-                                      Background="#880E1420"
-                                      RowBackground="#880E1420"
-                                      AlternatingRowBackground="#AA131B2A"
+                                      HorizontalGridLinesBrush="#1FFFFFFF"
+                                      Background="#660A101A"
+                                      RowBackground="#660A101A"
+                                      AlternatingRowBackground="#88111927"
+                                      RowStyle="{StaticResource ModernDataGridRowStyle}"
                                       Foreground="#F0F6FC"
                                       BorderThickness="0"
                                       RowHeight="36"
@@ -566,7 +618,7 @@
                                     </DataGridTemplateColumn>
 
                                     <!-- Directory Path -->
-                                    <DataGridTemplateColumn Header="파일 위치 (디렉토리)" Width="*">
+                                    <DataGridTemplateColumn Header="폴더 위치" Width="*">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <TextBlock Text="{Binding DirectoryPath}" FontSize="11.5" Foreground="#8B949E"
@@ -578,7 +630,7 @@
                             </DataGrid>
 
                             <TextBlock x:Name="TxtCleanerFilesEmptyGuide"
-                                       Text="💡 [파일 정밀 스캔] 버튼을 누르면 삭제 가능한 파일들을 검색하여 이곳에 상세히 나열합니다.&#x0a;원치 않는 파일은 체크를 해제하여 보존할 수 있습니다."
+                                       Text="💡 상단의 [파일 검사] 버튼을 누르면 삭제 가능한 파일들이 이곳에 표시됩니다.&#x0a;남기고 싶은 파일은 체크를 해제하면 보호됩니다."
                                        FontSize="13" Foreground="#6E7681" LineHeight="20"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
                                        IsHitTestVisible="False"/>
@@ -592,12 +644,12 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Text="스캔 대상 카테고리 활성화 설정" FontSize="14" FontWeight="Bold" Foreground="#00F0FF" Margin="0,0,0,10"/>
+                            <TextBlock Grid.Row="0" Text="정리 대상 항목 선택" FontSize="14" FontWeight="Bold" Foreground="#00F0FF" Margin="0,0,0,10"/>
                             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                                 <ItemsControl x:Name="IcCleanerTargets">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border Background="#990E1420" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="9" Padding="12,10" Margin="0,0,4,8">
+                                            <Border Style="{StaticResource InteractiveRowCardStyle}" Padding="12,10" Margin="0,0,6,8">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto"/>
@@ -641,7 +693,7 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="🖥️ 클리너 작업 실시간 콘솔" FontSize="14.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="0" Text="🖥️ 파일 정리 작업 기록" FontSize="14.5" FontWeight="Bold" VerticalAlignment="Center"/>
                                 <TextBlock Grid.Column="1" x:Name="TxtCleanerLogStatus" Text="대기 중" FontSize="12" Foreground="#00F0FF" VerticalAlignment="Center"/>
                             </Grid>
 
@@ -651,7 +703,7 @@
                             <Border Grid.Row="2" Background="#990B0F17" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="8" Padding="10">
                                 <ScrollViewer x:Name="SvCleanerLog" VerticalScrollBarVisibility="Auto">
                                     <TextBlock x:Name="TxtCleanerLog"
-                                               Text="💡 [파일 정밀 스캔]을 누르면 각 폴더를 탐색하여 검출 파일 목록을 생성합니다.&#x0a;원하는 파일을 체크/해제한 후 [선택한 파일 삭제]를 누르면 안전하게 정리를 시작합니다."
+                                               Text="💡 [파일 검사]를 누르면 각 폴더를 검사하여 삭제 가능한 파일 목록을 만듭니다.&#x0a;원하는 파일만 체크한 뒤 [선택한 파일 삭제]를 누르면 안전하게 정리를 시작합니다."
                                                FontFamily="Consolas, Malgun Gothic"
                                                FontSize="12.5"
                                                LineHeight="19"
@@ -683,15 +735,15 @@
                     <StackPanel Grid.Column="0" Margin="0,0,16,0">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="🗂️" FontSize="21" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="레지스트리 스캐너 &amp; 시작프로그램 관리" FontSize="22" FontWeight="ExtraBold" Foreground="#F0F6FC" VerticalAlignment="Center"/>
+                            <TextBlock Text="레지스트리 정리 &amp; 시작앱 관리" FontSize="22" FontWeight="ExtraBold" Foreground="#F0F6FC" VerticalAlignment="Center"/>
                         </StackPanel>
-                        <TextBlock Text="유령 시작프로그램, 삭제된 소프트웨어 잔상, 깨진 확장자 연결 및 MUI 캐시를 정밀 진단합니다." FontSize="13" Foreground="#8B949E" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                        <TextBlock Text="삭제된 프로그램의 남은 레지스트리 기록을 정리하고, 시작 프로그램을 관리합니다." FontSize="13" Foreground="#8B949E" Margin="0,5,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="BtnViewActiveStartup" Style="{StaticResource OutlineActionButton}" Padding="13,9" Content="🚀 시작앱 조회" Margin="0,0,8,0" Click="BtnViewActiveStartup_Click"/>
-                        <Button x:Name="BtnRegToggleStartup" Style="{StaticResource OutlineActionButton}" Padding="13,9" BorderBrush="#FFB800" Foreground="#FFB800" Content="🔄 사용/중지 전환" Margin="0,0,8,0" Click="BtnRegToggleStartup_Click" ToolTip="정상 시작앱/중지된 시작앱을 삭제하지 않고 사용 여부만 전환합니다"/>
-                        <Button x:Name="BtnRegScan" Style="{StaticResource OutlineActionButton}" Padding="14,9" BorderBrush="#00F0FF" Foreground="#00F0FF" Content="🔍 문제 스캔" Margin="0,0,8,0" Click="BtnRegScan_Click"/>
-                        <Button x:Name="BtnRegClean" Style="{StaticResource NeonActionButton}" Padding="14,9" Background="{StaticResource NeonCrimsonBrush}" Foreground="White" Content="🗑️ 선택 정리" Click="BtnRegClean_Click"/>
+                        <Button x:Name="BtnViewActiveStartup" Style="{StaticResource OutlineActionButton}" Padding="13,9" Content="🚀 시작 프로그램" Margin="0,0,8,0" Click="BtnViewActiveStartup_Click"/>
+                        <Button x:Name="BtnRegToggleStartup" Style="{StaticResource OutlineActionButton}" Padding="13,9" BorderBrush="#FFB800" Foreground="#FFB800" Content="🔄 켜기/끄기" Margin="0,0,8,0" Click="BtnRegToggleStartup_Click" ToolTip="시작 프로그램을 삭제하지 않고 자동 실행 여부만 전환합니다"/>
+                        <Button x:Name="BtnRegScan" Style="{StaticResource OutlineActionButton}" Padding="14,9" BorderBrush="#00F0FF" Foreground="#00F0FF" Content="🔍 레지스트리 검사" Margin="0,0,8,0" Click="BtnRegScan_Click"/>
+                        <Button x:Name="BtnRegClean" Style="{StaticResource NeonActionButton}" Padding="14,9" Background="{StaticResource NeonCrimsonBrush}" Foreground="White" Content="🗑️ 선택 항목 정리" Click="BtnRegClean_Click"/>
                     </StackPanel>
                 </Grid>
 
@@ -705,7 +757,7 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="카테고리 필터:" FontSize="13" FontWeight="SemiBold" Foreground="#8B949E" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Grid.Column="0" Text="종류 필터:" FontSize="13" FontWeight="SemiBold" Foreground="#8B949E" VerticalAlignment="Center" Margin="0,0,10,0"/>
                         <ComboBox Grid.Column="1" x:Name="CbRegFilter" SelectedIndex="0" SelectionChanged="CbRegFilter_SelectionChanged" VerticalContentAlignment="Center" Padding="8,4">
                             <ComboBoxItem Content="전체 리스트"/>
                             <ComboBoxItem Content="시작 프로그램"/>
@@ -719,12 +771,12 @@
                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
                             <Button Content="전체 선택" Style="{StaticResource OutlineActionButton}" Padding="10,5" FontSize="12" Margin="0,0,6,0" Click="BtnRegSelectAll_Click"/>
                             <Button Content="선택 해제" Style="{StaticResource OutlineActionButton}" Padding="10,5" FontSize="12" Margin="0,0,6,0" Click="BtnRegDeselectAll_Click"/>
-                            <Button x:Name="BtnRegOpenBackups" Content="📂 백업 폴더" Style="{StaticResource OutlineActionButton}" Padding="10,5" FontSize="12" Click="BtnRegOpenBackups_Click" ToolTip="정리 전 자동 저장된 .reg 백업 파일 폴더 열기"/>
+                            <Button x:Name="BtnRegOpenBackups" Content="📂 백업 폴더" Style="{StaticResource OutlineActionButton}" Padding="10,5" FontSize="12" Click="BtnRegOpenBackups_Click" ToolTip="정리하기 전에 자동 저장된 복구용 파일(.reg) 폴더를 엽니다. 문제가 생기면 파일을 더블 클릭해 되돌릴 수 있습니다."/>
                         </StackPanel>
 
                         <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock x:Name="TxtRegStatus" Text="스캔 대기 중" FontSize="13" FontWeight="Bold" Foreground="#00F0FF" Margin="0,0,16,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="검출 항목: " FontSize="13" Foreground="#8B949E" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TxtRegStatus" Text="대기 중" FontSize="13" FontWeight="Bold" Foreground="#00F0FF" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="발견 항목: " FontSize="13" Foreground="#8B949E" VerticalAlignment="Center"/>
                             <TextBlock x:Name="TxtRegTotalCount" Text="0" FontSize="14" FontWeight="ExtraBold" Foreground="#F0F6FC" Margin="0,0,14,0" VerticalAlignment="Center"/>
                             <TextBlock Text="선택됨: " FontSize="13" Foreground="#8B949E" VerticalAlignment="Center"/>
                             <TextBlock x:Name="TxtRegSelectedCount" Text="0" FontSize="14" FontWeight="ExtraBold" Foreground="#00E5A3" VerticalAlignment="Center"/>
@@ -739,18 +791,19 @@
                               CanUserAddRows="False"
                               HeadersVisibility="Column"
                               GridLinesVisibility="Horizontal"
-                              HorizontalGridLinesBrush="#26FFFFFF"
-                              Background="#880E1420"
-                              RowBackground="#880E1420"
-                              AlternatingRowBackground="#AA131B2A"
+                              HorizontalGridLinesBrush="#1FFFFFFF"
+                              Background="#660A101A"
+                              RowBackground="#660A101A"
+                              AlternatingRowBackground="#88111927"
+                              RowStyle="{StaticResource ModernDataGridRowStyle}"
                               Foreground="#F0F6FC"
                               BorderThickness="0"
                               RowHeight="38"
                               SelectionMode="Single"
                               SelectionUnit="FullRow">
                         <DataGrid.ContextMenu>
-                            <ContextMenu Background="#151E2E" Foreground="#F0F6FC" BorderBrush="#30405A">
-                                <MenuItem Header="🔄 시작앱 사용/중지 전환" Click="BtnRegToggleStartup_Click"/>
+                            <ContextMenu>
+                                <MenuItem Header="🔄 시작앱 켜기/끄기" Click="BtnRegToggleStartup_Click"/>
                             </ContextMenu>
                         </DataGrid.ContextMenu>
                         <DataGrid.Resources>
@@ -805,9 +858,9 @@
                             </DataGridTemplateColumn>
 
                             <DataGridTextColumn Header="항목 이름" Binding="{Binding Name}" Width="170" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="데이터 / 대상 경로" Binding="{Binding Data}" Width="240" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="레지스트리 키 경로" Binding="{Binding KeyPath}" Width="*" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="진단 사유" Binding="{Binding Reason}" Width="195" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="프로그램 / 파일 경로" Binding="{Binding Data}" Width="240" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="레지스트리 위치" Binding="{Binding KeyPath}" Width="*" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="상태 설명" Binding="{Binding Reason}" Width="195" IsReadOnly="True"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </Border>
@@ -828,35 +881,39 @@
                 <StackPanel Grid.Row="0" Margin="0,0,0,16">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Text="📦" FontSize="21" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                        <TextBlock Text="WinSxS 컴포넌트 저장소 분석 &amp; 최적화 (DISM)" FontSize="22" FontWeight="ExtraBold" Foreground="#F0F6FC" VerticalAlignment="Center"/>
+                        <TextBlock Text="Windows 업데이트 백업 정리 &amp; 시스템 복구" FontSize="22" FontWeight="ExtraBold" Foreground="#F0F6FC" VerticalAlignment="Center"/>
                     </StackPanel>
-                    <TextBlock Text="Windows 업데이트 백업 및 비활성 구성 요소 저장소(WinSxS) 크기를 정밀 분석하고 안전하게 정리합니다." FontSize="13" Foreground="#8B949E" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                    <TextBlock Text="오래된 Windows 업데이트 백업 용량을 분석해 안전하게 정리하거나, 손상된 시스템 파일을 복구합니다." FontSize="13" Foreground="#8B949E" Margin="0,5,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
 
                 <!-- 4 Summary Cards -->
                 <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,16">
-                    <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,6,0">
+                    <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,6,0" Padding="18,14,18,16">
                         <StackPanel>
-                            <TextBlock Text="WinSxS 실제 크기" FontSize="13" Foreground="#8B949E"/>
-                            <TextBlock x:Name="TxtSxsActual" Text="미측정" FontSize="23" FontWeight="ExtraBold" Foreground="#F0F6FC" Margin="0,8,0,2"/>
+                            <Border Height="3" Width="36" CornerRadius="1.5" Background="#8B949E" HorizontalAlignment="Left" Margin="0,0,0,10"/>
+                            <TextBlock Text="업데이트 백업 전체 크기" FontSize="13" Foreground="#8B949E"/>
+                            <TextBlock x:Name="TxtSxsActual" Text="미측정" FontSize="23" FontWeight="ExtraBold" Foreground="#F0F6FC" Margin="0,6,0,2"/>
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource CardBorderStyle}" Margin="6,0,6,0">
+                    <Border Style="{StaticResource CardBorderStyle}" Margin="6,0,6,0" Padding="18,14,18,16">
                         <StackPanel>
-                            <TextBlock Text="Windows와 공유됨" FontSize="13" Foreground="#8B949E"/>
-                            <TextBlock x:Name="TxtSxsShared" Text="미측정" FontSize="23" FontWeight="ExtraBold" Foreground="#00F0FF" Margin="0,8,0,2"/>
+                            <Border Height="3" Width="36" CornerRadius="1.5" Background="#00F0FF" HorizontalAlignment="Left" Margin="0,0,0,10"/>
+                            <TextBlock Text="Windows 공유 용량" FontSize="13" Foreground="#8B949E"/>
+                            <TextBlock x:Name="TxtSxsShared" Text="미측정" FontSize="23" FontWeight="ExtraBold" Foreground="#00F0FF" Margin="0,6,0,2"/>
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource CardBorderStyle}" Margin="6,0,6,0">
+                    <Border Style="{StaticResource CardBorderStyle}" Margin="6,0,6,0" Padding="18,14,18,16">
                         <StackPanel>
-                            <TextBlock Text="확보 가능 예상 용량" FontSize="13" Foreground="#8B949E"/>
-                            <TextBlock x:Name="TxtSxsExpected" Text="미측정" FontSize="23" FontWeight="ExtraBold" Foreground="#FFB800" Margin="0,8,0,2"/>
+                            <Border Height="3" Width="36" CornerRadius="1.5" Background="#FFB800" HorizontalAlignment="Left" Margin="0,0,0,10"/>
+                            <TextBlock Text="정리 가능 예상 용량" FontSize="13" Foreground="#8B949E"/>
+                            <TextBlock x:Name="TxtSxsExpected" Text="미측정" FontSize="23" FontWeight="ExtraBold" Foreground="#FFB800" Margin="0,6,0,2"/>
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource CardBorderStyle}" Margin="6,0,0,0">
+                    <Border Style="{StaticResource CardBorderStyle}" Margin="6,0,0,0" Padding="18,14,18,16">
                         <StackPanel>
-                            <TextBlock Text="저장소 진단 상태" FontSize="13" Foreground="#8B949E"/>
-                            <TextBlock x:Name="TxtSxsStatusCard" Text="🔍 분석 필요" FontSize="18" FontWeight="ExtraBold" Foreground="#8B949E" Margin="0,10,0,2" TextWrapping="Wrap"/>
+                            <Border Height="3" Width="36" CornerRadius="1.5" Background="#00E5A3" HorizontalAlignment="Left" Margin="0,0,0,10"/>
+                            <TextBlock Text="현재 상태" FontSize="13" Foreground="#8B949E"/>
+                            <TextBlock x:Name="TxtSxsStatusCard" Text="🔍 확인 필요" FontSize="18" FontWeight="ExtraBold" Foreground="#8B949E" Margin="0,8,0,2" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
                 </UniformGrid>
@@ -875,12 +932,12 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                <Button x:Name="BtnSxsAnalyze" Style="{StaticResource NeonActionButton}" Content="🔍 저장소 분석 (Analyze)" Margin="0,0,10,0" Click="BtnSxsAnalyze_Click"/>
-                                <Button x:Name="BtnSxsCleanup" Style="{StaticResource OutlineActionButton}" BorderBrush="#00E5A3" Foreground="#00E5A3" Content="🧹 일반 정리 (Cleanup)" Margin="0,0,10,0" Click="BtnSxsCleanup_Click"/>
-                                <Button x:Name="BtnSxsResetBase" Style="{StaticResource OutlineActionButton}" BorderBrush="#FFB800" Foreground="#FFB800" Content="🔥 심층 정리 (ResetBase)" Margin="0,0,10,0" Click="BtnSxsResetBase_Click"/>
+                                <Button x:Name="BtnSxsAnalyze" Style="{StaticResource NeonActionButton}" Content="🔍 저장소 분석" Margin="0,0,10,0" Click="BtnSxsAnalyze_Click"/>
+                                <Button x:Name="BtnSxsCleanup" Style="{StaticResource OutlineActionButton}" BorderBrush="#00E5A3" Foreground="#00E5A3" Content="🧹 안전 정리 (추천)" Margin="0,0,10,0" Click="BtnSxsCleanup_Click"/>
+                                <Button x:Name="BtnSxsResetBase" Style="{StaticResource OutlineActionButton}" BorderBrush="#FFB800" Foreground="#FFB800" Content="🔥 강력 정리" Margin="0,0,10,0" Click="BtnSxsResetBase_Click" ToolTip="용량을 가장 많이 줄이지만, 이전 Windows 업데이트를 지우고 되돌릴 수는 없게 됩니다."/>
                                 <Button x:Name="BtnSxsCancel" Style="{StaticResource OutlineActionButton}" Content="🛑 중지" IsEnabled="False" Click="BtnSxsCancel_Click"/>
                             </StackPanel>
-                            <Button Grid.Column="1" x:Name="BtnSxsSaveLog" Style="{StaticResource OutlineActionButton}" Content="💾 상세 로그 저장" VerticalAlignment="Center" Click="BtnSxsSaveLog_Click"/>
+                            <Button Grid.Column="1" x:Name="BtnSxsSaveLog" Style="{StaticResource OutlineActionButton}" Content="💾 기록 저장" VerticalAlignment="Center" Click="BtnSxsSaveLog_Click"/>
                         </Grid>
 
                         <Border Grid.Row="1" Height="1" Background="#22FFFFFF" Margin="0,0,0,10"/>
@@ -892,9 +949,9 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="🔧 Windows 시스템 무결성 복구:" FontSize="12.5" FontWeight="SemiBold" Foreground="#8B949E" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                <Button x:Name="BtnSxsSfc" Style="{StaticResource OutlineActionButton}" Padding="12,6" FontSize="12.5" BorderBrush="#BD93F9" Foreground="#BD93F9" Content="🔍 시스템 파일 검사 (SFC /scannow)" Margin="0,0,8,0" Click="BtnSxsSfc_Click"/>
-                                <Button x:Name="BtnSxsRestoreHealth" Style="{StaticResource OutlineActionButton}" Padding="12,6" FontSize="12.5" BorderBrush="#58A6FF" Foreground="#58A6FF" Content="🔧 이미지 복구 (DISM /RestoreHealth)" Click="BtnSxsRestoreHealth_Click"/>
+                                <TextBlock Text="🔧 시스템 복구:" FontSize="12.5" FontWeight="SemiBold" Foreground="#8B949E" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <Button x:Name="BtnSxsSfc" Style="{StaticResource OutlineActionButton}" Padding="12,6" FontSize="12.5" BorderBrush="#BD93F9" Foreground="#BD93F9" Content="🔍 시스템 파일 검사·복구" Margin="0,0,8,0" Click="BtnSxsSfc_Click" ToolTip="손상된 Windows 시스템 파일을 찾아 자동으로 복구합니다. (SFC)"/>
+                                <Button x:Name="BtnSxsRestoreHealth" Style="{StaticResource OutlineActionButton}" Padding="12,6" FontSize="12.5" BorderBrush="#58A6FF" Foreground="#58A6FF" Content="🔧 시스템 이미지 복구" Click="BtnSxsRestoreHealth_Click" ToolTip="Windows 복구용 원본이 손상되었을 때 다시 받아 복구합니다. (DISM)"/>
                             </StackPanel>
                             <TextBlock Grid.Column="2" x:Name="TxtSxsLastAnalyzed" Text="" FontSize="11.5" Foreground="#6E7681" VerticalAlignment="Center"/>
                         </Grid>
@@ -917,7 +974,7 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock Text="⚙️" FontSize="15" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="DISM 실시간 출력 콘솔" FontSize="14.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <TextBlock Text="실시간 진행 내용" FontSize="14.5" FontWeight="Bold" VerticalAlignment="Center"/>
                             </StackPanel>
                             <TextBlock Grid.Column="1" x:Name="TxtSxsProgressStatus" Text="대기 중..." FontSize="12.5" Foreground="#00F0FF" VerticalAlignment="Center"/>
                         </Grid>

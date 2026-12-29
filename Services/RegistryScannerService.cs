@@ -70,7 +70,7 @@ namespace SystemCareSuite.Services
                         Name = fileName,
                         Data = filePath,
                         KeyPath = $@"{rootShort}\StartupFolder",
-                        Reason = isDisabled ? "일시 중지된 시작 폴더 앱 (재사용 가능)" : "시작프로그램 폴더에 등록된 앱"
+                        Reason = isDisabled ? "잠시 꺼 둔 시작 폴더 앱 (다시 켤 수 있음)" : "PC를 켤 때 자동으로 실행되는 앱"
                     });
                 }
             }
@@ -129,7 +129,7 @@ namespace SystemCareSuite.Services
                             Name = Path.GetFileName(potentialPath),
                             Data = potentialPath,
                             KeyPath = $@"HKCU\{muiPath}",
-                            Reason = "실행 파일이 삭제된 과거 캐시 기록"
+                            Reason = "이미 지운 프로그램의 이름 기록"
                         });
                     }
                 }
@@ -175,7 +175,7 @@ namespace SystemCareSuite.Services
                             Name = extName,
                             Data = commandPath,
                             KeyPath = $@"HKCU\Software\Classes\{extName}",
-                            Reason = "연결된 실행 프로그램이 존재하지 않음"
+                            Reason = "이 파일을 열 프로그램이 사라짐"
                         });
                     }
                 }
@@ -269,7 +269,7 @@ namespace SystemCareSuite.Services
                             Name = valueName,
                             Data = rawData,
                             KeyPath = $@"{rootShort}\{subKey}",
-                            Reason = "원본 실행 파일이 존재하지 않음"
+                            Reason = "원본 프로그램이 이미 지워짐"
                         });
                     }
                     else if (!onlyBroken && exists)
@@ -282,7 +282,7 @@ namespace SystemCareSuite.Services
                             Name = valueName,
                             Data = cleanPath,
                             KeyPath = $@"{rootShort}\{subKey}",
-                            Reason = isDisabled ? "일시 중지된 시작프로그램 (재사용 가능)" : "정상 등록된 윈도우 시작프로그램"
+                            Reason = isDisabled ? "잠시 꺼 둔 시작앱 (다시 켤 수 있음)" : "PC를 켤 때 자동으로 실행되는 앱"
                         });
                     }
                 }
@@ -314,9 +314,9 @@ namespace SystemCareSuite.Services
                             IsChecked = true,
                             Category = "소프트웨어 잔상",
                             Name = subkeyName,
-                            Data = "(비어 있는 레지스트리 키)",
+                            Data = "(내용 없는 빈 설정)",
                             KeyPath = $@"{rootShort}\{subKey}\{subkeyName}",
-                            Reason = "프로그램 삭제 후 남은 빈 레지스트리 키"
+                            Reason = "프로그램을 지운 뒤 남은 빈 설정"
                         });
                     }
                 }
@@ -362,8 +362,8 @@ namespace SystemCareSuite.Services
                 if (approvedSubKey == null)
                 {
                     errorMessage = subKeyPath.Contains("RunOnce", StringComparison.OrdinalIgnoreCase)
-                        ? $"'{item.Name}'은(는) 1회성(RunOnce) 항목이라 일시 중지를 지원하지 않습니다."
-                        : $"'{item.KeyPath}' 경로는 사용/중지 전환을 지원하지 않습니다.";
+                        ? $"'{item.Name}'은(는) 한 번만 실행되는 항목이라 잠시 꺼 두기를 지원하지 않습니다."
+                        : $"'{item.Name}' 항목은 켜기/끄기 전환을 지원하지 않는 종류입니다.";
                     return false;
                 }
 
@@ -377,7 +377,7 @@ namespace SystemCareSuite.Services
                     ?? root.CreateSubKey(approvedSubKey, writable: true);
                 if (approvedKey == null)
                 {
-                    errorMessage = $"레지스트리 키를 열 수 없습니다: {approvedSubKey}";
+                    errorMessage = "설정 저장 위치에 접근할 수 없습니다. 관리자 권한이 필요합니다.";
                     return false;
                 }
 
@@ -399,15 +399,15 @@ namespace SystemCareSuite.Services
                 bool nowDisabled = IsStartupDisabled(root, subKeyPath, item.Name);
                 if (nowDisabled != !enable)
                 {
-                    errorMessage = $"'{item.Name}' 상태 변경이 레지스트리에 반영되지 않았습니다.";
+                    errorMessage = $"'{item.Name}'의 켜기/끄기 상태가 바뀌지 않았습니다.";
                     return false;
                 }
 
                 bool isFolder = subKeyPath.Equals("StartupFolder", StringComparison.OrdinalIgnoreCase);
                 item.Category = enable ? "정상 시작앱" : "중지된 시작앱";
                 item.Reason = enable
-                    ? (isFolder ? "시작프로그램 폴더에 등록된 앱" : "정상 등록된 윈도우 시작프로그램")
-                    : (isFolder ? "일시 중지된 시작 폴더 앱 (재사용 가능)" : "일시 중지된 시작프로그램 (재사용 가능)");
+                    ? "PC를 켤 때 자동으로 실행되는 앱"
+                    : (isFolder ? "잠시 꺼 둔 시작 폴더 앱 (다시 켤 수 있음)" : "잠시 꺼 둔 시작앱 (다시 켤 수 있음)");
                 return true;
             }
             catch (Exception ex)

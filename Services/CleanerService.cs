@@ -55,96 +55,96 @@ namespace SystemCareSuite.Services
             {
                 Id = "user_temp",
                 Category = "시스템",
-                Title = "사용자 임시 파일 (%TEMP%)",
-                Description = "앱 실행 중 생성된 임시 캐시 및 찌꺼기 파일",
+                Title = "사용자 임시 파일",
+                Description = "프로그램을 쓰다가 잠깐 만들어 두고 남은 임시 파일",
                 IsSelected = true
             },
             new CleanerTargetItem
             {
                 Id = "sys_temp",
                 Category = "시스템",
-                Title = "Windows 시스템 임시 파일",
-                Description = @"C:\Windows\Temp 내부 불필요한 시스템 임시 데이터",
+                Title = "Windows 임시 파일",
+                Description = "Windows가 작업 중에 잠깐 쓰고 남긴 임시 파일",
                 IsSelected = true
             },
             new CleanerTargetItem
             {
                 Id = "prefetch",
                 Category = "시스템",
-                Title = "시스템 프리패치 캐시 (Prefetch)",
-                Description = @"C:\Windows\Prefetch 내 오래된 실행 흔적 정리",
+                Title = "오래된 실행 기록 파일",
+                Description = "예전에 프로그램을 빠르게 켜려고 만들어 둔 오래된 기록 (지워도 필요할 때 다시 만들어집니다)",
                 IsSelected = true
             },
             new CleanerTargetItem
             {
                 Id = "wu_cache",
                 Category = "업데이트",
-                Title = "Windows 업데이트 다운로드 캐시",
-                Description = @"SoftwareDistribution\Download (wuauserv 서비스 제어 포함)",
+                Title = "Windows 업데이트 임시 파일",
+                Description = "업데이트를 받을 때 내려받았던 임시 파일 (설치된 업데이트는 유지됩니다)",
                 IsSelected = true
             },
             new CleanerTargetItem
             {
                 Id = "do_cache",
                 Category = "업데이트",
-                Title = "배달 최적화 캐시 (Delivery Optimization)",
-                Description = "Windows 업데이트 배포용 임시 캐시 데이터",
+                Title = "업데이트 전달용 임시 파일",
+                Description = "Windows 업데이트를 빠르게 주고받기 위해 잠깐 저장해 둔 파일",
                 IsSelected = true
             },
             new CleanerTargetItem
             {
                 Id = "discord",
                 Category = "앱 캐시",
-                Title = "Discord 캐시 (Cache / Code Cache / GPUCache)",
-                Description = "디스코드 이미지·렌더링 누적 캐시 정리",
+                Title = "Discord 임시 파일",
+                Description = "Discord에 쌓인 오래된 그림·화면 임시 파일 (대화·로그인은 유지됩니다)",
                 IsSelected = true
             },
             new CleanerTargetItem
             {
                 Id = "browser_cache",
                 Category = "앱 캐시",
-                Title = "브라우저 캐시 (Chrome / Edge)",
-                Description = "Chrome·Edge의 웹 캐시 및 GPU 캐시 정리 (로그인·북마크 유지)",
+                Title = "인터넷 브라우저 임시 파일 (Chrome / Edge)",
+                Description = "웹사이트를 빠르게 열려고 저장해 둔 임시 파일 (로그인·즐겨찾기는 유지됩니다)",
                 IsSelected = true
             },
             new CleanerTargetItem
             {
                 Id = "steam_cache",
                 Category = "앱 캐시",
-                Title = "Steam 캐시 (htmlcache / httpcache / logs / dumps)",
-                Description = "Steam 내장 웹·HTTP 캐시 및 로그/덤프 정리 (게임·세이브·로그인 유지)",
+                Title = "Steam 임시 파일",
+                Description = "Steam 상점 화면의 임시 파일과 오래된 오류 기록 (게임·저장 데이터·로그인은 유지됩니다)",
                 IsSelected = true
             },
             new CleanerTargetItem
             {
                 Id = "wer_thumb",
                 Category = "시스템",
-                Title = "오류 보고서 & 썸네일 캐시",
-                Description = "Windows 오류 보고서(WER), 크래시 덤프 및 탐색기 썸네일 캐시 정리",
+                Title = "오류 기록 & 미리보기 그림 파일",
+                Description = "프로그램이 꺼졌을 때 남은 오류 기록과 폴더 미리보기 그림 (필요할 때 다시 만들어집니다)",
                 IsSelected = true
             },
             new CleanerTargetItem
             {
                 Id = "dev_projects",
                 Category = "개발 환경",
-                Title = "개발 프로젝트 빌드 캐시 (bin / obj / .vs)",
-                Description = "지정된 개발 폴더 내 빌드 중간 결과물 정리 (Publish 폴더 및 현재 앱 보호)",
+                Title = "개발 프로젝트 빌드 임시 파일 (bin / obj / .vs)",
+                Description = "개발 폴더 안에 쌓인 중간 결과물 정리 (배포 폴더인 Publish와 이 앱은 보호됩니다)",
                 IsSelected = true
             },
             new CleanerTargetItem
             {
                 Id = "ide_cache",
                 Category = "개발 환경",
-                Title = "에디터 / IDE 자체 캐시 (VS Code / Visual Studio / JetBrains)",
-                Description = "VS Code · Visual Studio · JetBrains의 임시 캐시 및 로그 정리 (설정·확장 유지)",
+                Title = "개발 도구 임시 파일 (VS Code / Visual Studio / JetBrains)",
+                Description = "개발 도구에 쌓인 임시 파일과 오래된 기록 (설정·확장 기능은 유지됩니다)",
                 IsSelected = true
             },
             new CleanerTargetItem
             {
                 Id = "pkg_cache",
                 Category = "개발 환경",
-                Title = "패키지 관리자 캐시 (NuGet / npm / pip / pnpm / yarn)",
-                Description = "로컬 NuGet · npm · pip · uv · pnpm · yarn 임시 패키지 캐시 정리 (pnpm-store 제외)",
+                Title = "개발 패키지 임시 파일 (NuGet / npm / pip / pnpm / yarn)",
+                Description = "라이브러리를 내려받을 때 쌓인 임시 파일 (pnpm 공용 저장소는 건드리지 않습니다)",
                 IsSelected = false
             },
             new CleanerTargetItem
@@ -152,7 +152,7 @@ namespace SystemCareSuite.Services
                 Id = "recycle_bin",
                 Category = "시스템",
                 Title = "Windows 휴지통 비우기",
-                Description = "휴지통에 보관된 삭제 대기 파일 일괄 영구 비우기",
+                Description = "휴지통에 들어 있는 파일을 완전히 삭제합니다 (복구 불가)",
                 IsSelected = false
             }
         ];
@@ -187,37 +187,37 @@ namespace SystemCareSuite.Services
                 {
                     case "user_temp":
                         categoryLabel = "사용자 임시";
-                        progress?.Report((i * 100.0 / idList.Count, " • 사용자 임시 파일 목록 스캔 중..."));
+                        progress?.Report((i * 100.0 / idList.Count, " • 사용자 임시 파일 확인 중..."));
                         CollectFilesRecursive(new DirectoryInfo(Path.GetTempPath()), categoryLabel, tid, results, maxPerCategory, ref targetCount, protectRecentFiles ? cutoffUtc : null, ref skippedRecent);
                         break;
 
                     case "sys_temp":
                         categoryLabel = "시스템 임시";
-                        progress?.Report((i * 100.0 / idList.Count, " • Windows 시스템 임시 파일 목록 스캔 중..."));
+                        progress?.Report((i * 100.0 / idList.Count, " • Windows 임시 파일 확인 중..."));
                         CollectFilesRecursive(new DirectoryInfo(@"C:\Windows\Temp"), categoryLabel, tid, results, maxPerCategory, ref targetCount, protectRecentFiles ? cutoffUtc : null, ref skippedRecent);
                         break;
 
                     case "prefetch":
                         categoryLabel = "프리패치";
-                        progress?.Report((i * 100.0 / idList.Count, " • 시스템 프리패치 목록 스캔 중..."));
+                        progress?.Report((i * 100.0 / idList.Count, " • 오래된 실행 기록 확인 중..."));
                         CollectFilesRecursive(new DirectoryInfo(@"C:\Windows\Prefetch"), categoryLabel, tid, results, maxPerCategory, ref targetCount, protectRecentFiles ? cutoffUtc : null, ref skippedRecent);
                         break;
 
                     case "wu_cache":
                         categoryLabel = "업데이트 캐시";
-                        progress?.Report((i * 100.0 / idList.Count, " • Windows 업데이트 캐시 목록 스캔 중..."));
+                        progress?.Report((i * 100.0 / idList.Count, " • Windows 업데이트 임시 파일 확인 중..."));
                         CollectFilesRecursive(new DirectoryInfo(@"C:\Windows\SoftwareDistribution\Download"), categoryLabel, tid, results, maxPerCategory, ref targetCount, null, ref skippedRecent);
                         break;
 
                     case "do_cache":
                         categoryLabel = "배달 최적화";
-                        progress?.Report((i * 100.0 / idList.Count, " • 배달 최적화 캐시 목록 스캔 중..."));
+                        progress?.Report((i * 100.0 / idList.Count, " • 업데이트 전달용 임시 파일 확인 중..."));
                         CollectFilesRecursive(new DirectoryInfo(@"C:\Windows\ServiceProfiles\NetworkService\AppData\Local\Microsoft\Windows\DeliveryOptimization\Cache"), categoryLabel, tid, results, maxPerCategory, ref targetCount, null, ref skippedRecent);
                         break;
 
                     case "discord":
                         categoryLabel = "디스코드 캐시";
-                        progress?.Report((i * 100.0 / idList.Count, " • Discord 캐시 파일 목록 스캔 중..."));
+                        progress?.Report((i * 100.0 / idList.Count, " • Discord 임시 파일 확인 중..."));
                         string discordBase = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "discord");
                         foreach (var sub in new[] { "Cache", "Code Cache", "GPUCache" })
                         {
@@ -229,25 +229,25 @@ namespace SystemCareSuite.Services
 
                     case "browser_cache":
                         categoryLabel = "브라우저 캐시";
-                        progress?.Report((i * 100.0 / idList.Count, " • Chrome / Edge 브라우저 캐시 스캔 중..."));
+                        progress?.Report((i * 100.0 / idList.Count, " • Chrome / Edge 임시 파일 확인 중..."));
                         CollectBrowserCaches(categoryLabel, tid, results, maxPerCategory, ref targetCount, protectRecentFiles ? cutoffUtc : null, ref skippedRecent);
                         break;
 
                     case "steam_cache":
                         categoryLabel = "스팀 캐시";
-                        progress?.Report((i * 100.0 / idList.Count, " • Steam 캐시 스캔 중..."));
+                        progress?.Report((i * 100.0 / idList.Count, " • Steam 임시 파일 확인 중..."));
                         CollectSteamCaches(categoryLabel, tid, results, maxPerCategory, ref targetCount, protectRecentFiles ? cutoffUtc : null, ref skippedRecent);
                         break;
 
                     case "wer_thumb":
                         categoryLabel = "오류·썸네일";
-                        progress?.Report((i * 100.0 / idList.Count, " • 오류 보고서 및 썸네일 캐시 스캔 중..."));
+                        progress?.Report((i * 100.0 / idList.Count, " • 오류 기록·미리보기 그림 확인 중..."));
                         CollectWerAndThumbnailCaches(categoryLabel, tid, results, maxPerCategory, ref targetCount, protectRecentFiles ? cutoffUtc : null, ref skippedRecent);
                         break;
 
                     case "dev_projects":
                         categoryLabel = "개발 캐시";
-                        progress?.Report((i * 100.0 / idList.Count, " • 개발 프로젝트 빌드 파일 목록 스캔 중..."));
+                        progress?.Report((i * 100.0 / idList.Count, " • 개발 폴더 임시 파일 확인 중..."));
                         if (!string.IsNullOrWhiteSpace(devRootPath) && Directory.Exists(devRootPath))
                         {
                             CollectDevFilesRecursive(new DirectoryInfo(devRootPath), results, maxPerCategory, ref targetCount);
@@ -256,13 +256,13 @@ namespace SystemCareSuite.Services
 
                     case "ide_cache":
                         categoryLabel = "IDE 캐시";
-                        progress?.Report((i * 100.0 / idList.Count, " • 에디터 / IDE 자체 캐시 스캔 중..."));
+                        progress?.Report((i * 100.0 / idList.Count, " • 개발 도구 임시 파일 확인 중..."));
                         CollectIdeCaches(categoryLabel, tid, results, maxPerCategory, ref targetCount, protectRecentFiles ? cutoffUtc : null, ref skippedRecent);
                         break;
 
                     case "pkg_cache":
                         categoryLabel = "패키지 캐시";
-                        progress?.Report((i * 100.0 / idList.Count, " • NuGet / npm / pip / pnpm / yarn 패키지 캐시 스캔 중..."));
+                        progress?.Report((i * 100.0 / idList.Count, " • 개발 패키지 임시 파일 확인 중..."));
                         CollectPackageCaches(categoryLabel, tid, results, maxPerCategory, ref targetCount);
                         break;
 
@@ -879,7 +879,7 @@ namespace SystemCareSuite.Services
                     sc = new ServiceController("wuauserv");
                     if (sc.Status == ServiceControllerStatus.Running)
                     {
-                        progress?.Report((0, " -> [서비스] Windows Update(wuauserv) 일시 중지 중..."));
+                        progress?.Report((0, " -> [안내] 파일 정리를 위해 Windows 업데이트 기능을 잠시 멈추는 중..."));
                         sc.Stop();
                         sc.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(10));
                         stoppedWuService = true;
@@ -887,7 +887,7 @@ namespace SystemCareSuite.Services
                 }
                 catch (Exception ex)
                 {
-                    progress?.Report((0, $" -> [주의] 업데이트 서비스 제어: {ex.Message}"));
+                    progress?.Report((0, $" -> [참고] 업데이트 기능을 잠시 멈추지 못했습니다: {ex.Message}"));
                 }
             }
 
@@ -997,7 +997,7 @@ namespace SystemCareSuite.Services
                 {
                     if (stoppedWuService && sc.Status == ServiceControllerStatus.Stopped)
                     {
-                        progress?.Report((100, " -> [서비스] Windows Update(wuauserv) 재시작 중..."));
+                        progress?.Report((100, " -> [안내] Windows 업데이트 기능을 다시 켜는 중..."));
                         sc.Start();
                     }
                 }
@@ -1008,7 +1008,7 @@ namespace SystemCareSuite.Services
                 }
             }
 
-            progress?.Report((100, $" -> 삭제 완료: {deleted:N0}개 삭제 ({CleanerTargetItem.FormatBytes(freedBytes)} 확보, 잠김/실패 {failed:N0}개)"));
+            progress?.Report((100, $" -> 정리 완료: {deleted:N0}개 삭제 ({CleanerTargetItem.FormatBytes(freedBytes)} 확보, 사용 중이라 남긴 파일 {failed:N0}개)"));
             return (freedBytes, deleted, failed, recycleBinEmptied);
         }
     }

@@ -76,7 +76,7 @@ namespace SystemCareSuite
             string rawName = TxtCustomProcessName.Text.Trim();
             if (string.IsNullOrWhiteSpace(rawName))
             {
-                MessageBox.Show("추가할 프로세스 이름을 입력하세요.", "알림", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("추가할 프로그램 이름을 입력해 주세요.", "알림", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -101,7 +101,7 @@ namespace SystemCareSuite
         {
             if (_exclusions.Any(x => x.ProcessName.Equals(procName, StringComparison.OrdinalIgnoreCase)))
             {
-                MessageBox.Show($"'{procName}'은(는) 이미 제외 목록에 등록되어 있습니다.", "알림", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show($"'{procName}'은(는) 이미 제외 목록에 들어 있습니다.", "알림", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -145,7 +145,7 @@ namespace SystemCareSuite
         {
             int total = _exclusions.Count;
             int enabled = _exclusions.Count(x => x.IsEnabled);
-            TxtExclusionSummary.Text = $"등록된 제외 프로그램: 총 {total}개 (활성 {enabled}개)";
+            TxtExclusionSummary.Text = $"제외할 프로그램: 총 {total}개 (적용 중 {enabled}개)";
         }
 
         private void BtnSaveAndClose_Click(object sender, RoutedEventArgs e)

@@ -8,6 +8,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
+using System.Windows.Shell;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using SystemCareSuite.Models;
@@ -28,6 +29,26 @@ namespace SystemCareSuite
         // Module 2: Cleaner
         private readonly ObservableCollection<CleanerTargetItem> _cleanerTargets = [];
         private readonly List<CleanerFileItem> _cleanerMasterFiles = [];
+        private bool _isCleanerJobRunning;
+
+        // Taskbar Progress Helper
+        private void UpdateTaskbarProgress(TaskbarItemProgressState state, double percent = 0, string? description = null)
+        {
+            if (TaskbarInfo == null) return;
+            TaskbarInfo.ProgressState = state;
+            TaskbarInfo.ProgressValue = Math.Clamp(percent / 100.0, 0.0, 1.0);
+            if (description != null)
+                TaskbarInfo.Description = description;
+        }
+
+        private void ResetTaskbarProgress()
+        {
+            if (_isCleanerJobRunning || _isSxsJobRunning) return;
+            if (TaskbarInfo == null) return;
+            TaskbarInfo.ProgressState = TaskbarItemProgressState.None;
+            TaskbarInfo.ProgressValue = 0.0;
+            TaskbarInfo.Description = string.Empty;
+        }
 
         // Module 3: Registry
         private List<RegistryItem> _registryMasterList = [];
@@ -57,7 +78,7 @@ namespace SystemCareSuite
                 TxtSidebarVersion.Text = $"v{ver.Major}.{ver.Minor}.{ver.Build} · .NET 8.0 Portable";
             }
 
-            TxtCoreCount.Text = $"{Environment.ProcessorCount} Threads";
+            TxtCoreCount.Text = $"작업 스레드 {Environment.ProcessorCount}개";
 
             if (!string.IsNullOrWhiteSpace(_settings.DevRootPath))
             {
@@ -122,7 +143,7 @@ namespace SystemCareSuite
             _dashboardTimer.Tick += DashboardTimer_Tick;
             _dashboardTimer.Start();
 
-            AppendSxsLog("💡 [저장소 분석 (Analyze)] 버튼을 눌러 현재 WinSxS 구성 요소 저장소 상태를 진단하세요.", Brushes.Cyan);
+            AppendSxsLog("💡 상단의 [저장소 분석] 버튼을 눌러 오래된 Windows 업데이트 백업 용량을 확인해 보세요.", Brushes.Cyan);
         }
 
         // =====================================================================
@@ -165,23 +186,26 @@ namespace SystemCareSuite
         {
             string uptime = SystemMonitorService.GetUptimeString();
             TxtUptimeMain.Text = uptime;
-            TxtSidebarUptime.Text = $"Uptime: {uptime}";
+            TxtSidebarUptime.Text = $"가동 시간: {uptime}";
 
             float cpu = _monitorService.GetCpuUsage();
             TxtCpuPercent.Text = $"{cpu:F1}%";
-            PbCpu.Value = Math.Clamp(cpu, 0, 100);
+            UpdateCircularGauge(ArcCpu, cpu);
 
             var ram = _monitorService.GetRamStatus();
             TxtRamPercent.Text = $"{ram.UsagePercent:F1}%";
-            PbRam.Value = Math.Clamp(ram.UsagePercent, 0, 100);
+            UpdateCircularGauge(ArcRam, ram.UsagePercent);
             TxtRamDetail.Text = $"{ram.UsedGb:F1} GB 사용 중 / 총 {ram.TotalGb:F1} GB (여유 {ram.FreeGb:F1} GB)";
 
             if (ram.UsagePercent >= 88.0)
             {
                 TxtRamPercent.Foreground = AppBrushes.NeonCrimson;
-                PbRam.Foreground = AppBrushes.NeonCrimson;
+                ArcRam.Stroke = AppBrushes.NeonCrimson;
+                ArcRamGlow.Color = Color.FromRgb(0xFF, 0x4D, 0x6D);
                 TxtRamBadge.Text = "⚠️ 부족 주의";
                 TxtRamBadge.Foreground = AppBrushes.NeonCrimson;
+                RamBadgeBorder.Background = new SolidColorBrush(Color.FromRgb(0x36, 0x1A, 0x22));
+                RamBadgeBorder.BorderBrush = new SolidColorBrush(Color.FromArgb(0x55, 0xFF, 0x4D, 0x6D));
 
                 if (_settings.AutoRamBoostEnabled &&
                     !_isRamBoostRunning &&
@@ -194,10 +218,52 @@ namespace SystemCareSuite
             else
             {
                 TxtRamPercent.Foreground = AppBrushes.NeonMint;
-                PbRam.Foreground = AppBrushes.NeonMint;
+                ArcRam.Stroke = AppBrushes.NeonMint;
+                ArcRamGlow.Color = Color.FromRgb(0x00, 0xE5, 0xA3);
                 TxtRamBadge.Text = "정상";
                 TxtRamBadge.Foreground = AppBrushes.NeonMint;
+                RamBadgeBorder.Background = new SolidColorBrush(Color.FromRgb(0x16, 0x2E, 0x29));
+                RamBadgeBorder.BorderBrush = new SolidColorBrush(Color.FromArgb(0x33, 0x00, 0xE5, 0xA3));
             }
+        }
+
+        private static void UpdateCircularGauge(System.Windows.Shapes.Path arcPath, double percent, double size = 92, double thickness = 9)
+        {
+            double clamped = Math.Clamp(percent, 0, 100);
+            if (clamped <= 0.1)
+            {
+                arcPath.Data = Geometry.Empty;
+                return;
+            }
+
+            double angle = clamped >= 100.0 ? 359.99 : clamped * 3.6;
+            double radius = (size - thickness) / 2.0;
+            double center = size / 2.0;
+
+            double startAngleRad = -Math.PI / 2.0;
+            double endAngleRad = startAngleRad + (angle * Math.PI / 180.0);
+
+            var startPoint = new Point(
+                center + radius * Math.Cos(startAngleRad),
+                center + radius * Math.Sin(startAngleRad));
+            var endPoint = new Point(
+                center + radius * Math.Cos(endAngleRad),
+                center + radius * Math.Sin(endAngleRad));
+
+            bool isLargeArc = angle > 180.0;
+
+            var figure = new PathFigure { StartPoint = startPoint, IsClosed = false };
+            figure.Segments.Add(new ArcSegment
+            {
+                Point = endPoint,
+                Size = new Size(radius, radius),
+                IsLargeArc = isLargeArc,
+                SweepDirection = SweepDirection.Clockwise
+            });
+
+            var geometry = new PathGeometry();
+            geometry.Figures.Add(figure);
+            arcPath.Data = geometry;
         }
 
         private void ChkAutoRamBoost_Changed(object sender, RoutedEventArgs e)
@@ -228,8 +294,8 @@ namespace SystemCareSuite
 
             bool added = RamExclusionService.AddExclusionIfNotExists(proc.ProcessName, proc.ProcessName);
             TxtRamBoostResult.Text = added
-                ? $"🛡️ '{proc.ProcessName}'을(를) RAM 부스트 제외 목록에 추가했습니다."
-                : $"ℹ️ '{proc.ProcessName}'은(는) 이미 제외 목록에 등록되어 있습니다.";
+                ? $"🛡️ '{proc.ProcessName}'을(를) 메모리 정리 제외 목록에 추가했습니다."
+                : $"ℹ️ '{proc.ProcessName}'은(는) 이미 제외 목록에 들어 있습니다.";
         }
 
         private void ProcMenuOpenLocation_Click(object sender, RoutedEventArgs e)
@@ -240,7 +306,7 @@ namespace SystemCareSuite
             string? exePath = SystemMonitorService.GetProcessExecutablePath(proc.Pid);
             if (string.IsNullOrWhiteSpace(exePath) || !File.Exists(exePath))
             {
-                MessageBox.Show($"'{proc.ProcessName}'(PID: {proc.Pid})의 실행 파일 경로에 접근할 수 없습니다.", "경로 확인 불가", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show($"'{proc.ProcessName}' 프로그램이 설치된 폴더 위치를 확인할 수 없습니다.", "위치 확인 불가", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -257,8 +323,8 @@ namespace SystemCareSuite
             if (proc == null) return;
 
             var confirm = MessageBox.Show(
-                $"'{proc.ProcessName}' (PID: {proc.Pid}, 메모리 {proc.MemoryText}) 프로세스를 종료하시겠습니까?\n저장하지 않은 작업 내용은 손실될 수 있습니다.",
-                "프로세스 종료 확인",
+                $"'{proc.ProcessName}' (메모리 {proc.MemoryText} 사용 중) 프로그램을 강제로 끝낼까요?\n저장하지 않은 작업 내용은 사라질 수 있습니다.",
+                "프로그램 종료 확인",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Warning);
 
@@ -266,13 +332,13 @@ namespace SystemCareSuite
 
             if (SystemMonitorService.TryTerminateProcess(proc.Pid, out string err))
             {
-                TxtRamBoostResult.Text = $"🛑 '{proc.ProcessName}'(PID: {proc.Pid}) 프로세스를 종료했습니다.";
+                TxtRamBoostResult.Text = $"🛑 '{proc.ProcessName}' 프로그램을 종료했습니다.";
                 RefreshTopProcesses();
                 UpdateDashboardMetrics();
             }
             else
             {
-                MessageBox.Show($"프로세스를 종료하지 못했습니다.\n사유: {err}", "종료 실패", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show($"프로그램을 종료하지 못했습니다.\n이유: {err}", "종료 실패", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 
@@ -322,7 +388,7 @@ namespace SystemCareSuite
             _isRamBoostRunning = true;
 
             BtnQuickRamBoost.IsEnabled = false;
-            BtnQuickRamBoost.Content = isAuto ? "⚡ 자동 메모리 최적화 중..." : "⚡ 메모리 최적화 중...";
+            BtnQuickRamBoost.Content = isAuto ? "⚡ 자동 메모리 정리 중..." : "⚡ 메모리 정리 중...";
 
             try
             {
@@ -342,13 +408,13 @@ namespace SystemCareSuite
                 UpdateDashboardMetrics();
                 RefreshTopProcesses();
 
-                string skippedMsg = skipped > 0 ? $", 제외 {skipped}개" : string.Empty;
-                string prefix = isAuto ? "⚡ 자동 부스트:" : "✅";
-                TxtRamBoostResult.Text = $"{prefix} {count}개 프로세스 정리 (약 {freedMb:F0} MB 확보{skippedMsg})";
+                string skippedMsg = skipped > 0 ? $", 보호·제외 {skipped}개" : string.Empty;
+                string prefix = isAuto ? "⚡ 자동 정리:" : "✅";
+                TxtRamBoostResult.Text = $"{prefix} 앱 {count}개 정리 완료 (약 {freedMb:F0} MB 여유 공간 확보{skippedMsg})";
             }
             finally
             {
-                BtnQuickRamBoost.Content = "⚡ 원클릭 RAM 메모리 부스트";
+                BtnQuickRamBoost.Content = "⚡ 원클릭 메모리 정리";
                 BtnQuickRamBoost.IsEnabled = true;
                 _isRamBoostRunning = false;
             }
@@ -370,7 +436,7 @@ namespace SystemCareSuite
         {
             var dlg = new OpenFolderDialog
             {
-                Title = "개발 프로젝트 루트 폴더 선택 (bin/obj/.vs 스캔 대상)"
+                Title = "개발 프로젝트 폴더 선택 (bin/obj/.vs 정리 대상)"
             };
             if (dlg.ShowDialog() == true)
             {
@@ -480,17 +546,19 @@ namespace SystemCareSuite
 
             if (activeTargetIds.Count == 0)
             {
-                MessageBox.Show("스캔할 정리 대상을 1개 이상 선택해 주세요.\n[스캔 대상 범주] 탭에서 원하는 항목을 체크할 수 있습니다.", "스캔 대상 없음", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show("검사할 항목을 1개 이상 선택해 주세요.\n[정리 대상 선택] 탭에서 원하는 항목에 체크할 수 있습니다.", "선택된 항목 없음", MessageBoxButton.OK, MessageBoxImage.Information);
                 RbCleanerTabTargets.IsChecked = true;
                 return;
             }
 
+            _isCleanerJobRunning = true;
             BtnScanCleaner.IsEnabled = false;
             BtnRunCleaner.IsEnabled = false;
             PbCleaner.Value = 0;
-            TxtCleanerStatus.Text = "파일 정밀 스캔 중...";
-            TxtCleanerLogStatus.Text = "스캔 중...";
-            TxtCleanerLog.Text = $"[{DateTime.Now:HH:mm:ss}] 파일 정밀 스캔을 시작합니다...\n";
+            UpdateTaskbarProgress(TaskbarItemProgressState.Normal, 0, "정리 대상 파일 검사 중...");
+            TxtCleanerStatus.Text = "파일 검사 중...";
+            TxtCleanerLogStatus.Text = "검사 중...";
+            TxtCleanerLog.Text = $"[{DateTime.Now:HH:mm:ss}] 정리 대상 파일 검사를 시작합니다...\n";
 
             SaveCurrentSettings();
 
@@ -499,6 +567,8 @@ namespace SystemCareSuite
                 var progress = new Progress<(double Percent, string? Log)>(p =>
                 {
                     PbCleaner.Value = Math.Clamp(p.Percent, 0, 100);
+                    if (!_isSxsJobRunning)
+                        UpdateTaskbarProgress(TaskbarItemProgressState.Normal, p.Percent, "정리 대상 파일 검사 중...");
                     if (!string.IsNullOrEmpty(p.Log))
                     {
                         TxtCleanerLog.Text += $"{p.Log}\n";
@@ -515,7 +585,7 @@ namespace SystemCareSuite
                     if (!t.IsSelected)
                     {
                         t.EstimatedBytes = 0;
-                        t.StatusText = "스캔 제외";
+                        t.StatusText = "제외됨";
                         continue;
                     }
 
@@ -537,24 +607,26 @@ namespace SystemCareSuite
                 long totalBytes = _cleanerMasterFiles.Sum(x => x.FileSizeBytes);
                 string totalSizeText = CleanerTargetItem.FormatBytes(totalBytes);
 
-                string statusExtra = scanResult.TruncatedCategories.Count > 0 ? " · 일부 상한 초과" : string.Empty;
-                TxtCleanerStatus.Text = $"스캔 완료 ({_cleanerMasterFiles.Count:N0}개 발견{statusExtra})";
-                TxtCleanerLogStatus.Text = "스캔 완료";
-                TxtCleanerLog.Text += $"\n✅ 정밀 스캔 완료! 총 {_cleanerMasterFiles.Count:N0}개 파일 ({totalSizeText})\n";
+                string statusExtra = scanResult.TruncatedCategories.Count > 0 ? " · 일부만 표시됨" : string.Empty;
+                TxtCleanerStatus.Text = $"검사 완료 ({_cleanerMasterFiles.Count:N0}개{statusExtra})";
+                TxtCleanerLogStatus.Text = "검사 완료";
+                TxtCleanerLog.Text += $"\n✅ 파일 검사 완료! 총 {_cleanerMasterFiles.Count:N0}개 ({totalSizeText})\n";
                 if (scanResult.SkippedRecentCount > 0)
                 {
-                    TxtCleanerLog.Text += $"🛡️ 최근 24시간 이내 수정 파일 {scanResult.SkippedRecentCount:N0}개는 안전을 위해 건너뛰었습니다.\n";
+                    TxtCleanerLog.Text += $"🛡️ 최근 24시간 안에 바뀐 파일 {scanResult.SkippedRecentCount:N0}개는 안전을 위해 건너뛰었습니다.\n";
                 }
                 if (scanResult.TruncatedCategories.Count > 0)
                 {
-                    TxtCleanerLog.Text += $"ℹ️ 항목당 최대 {CleanerService.DefaultMaxFilesPerCategory:N0}개 제한으로 일부 파일이 생략된 분류: {string.Join(", ", scanResult.TruncatedCategories)}\n";
+                    TxtCleanerLog.Text += $"ℹ️ 파일이 너무 많아 항목당 최대 {CleanerService.DefaultMaxFilesPerCategory:N0}개까지만 보여줍니다: {string.Join(", ", scanResult.TruncatedCategories)}\n";
                 }
                 SvCleanerLog.ScrollToBottom();
             }
             finally
             {
+                _isCleanerJobRunning = false;
                 BtnScanCleaner.IsEnabled = true;
                 BtnRunCleaner.IsEnabled = true;
+                ResetTaskbarProgress();
             }
         }
 
@@ -564,7 +636,7 @@ namespace SystemCareSuite
             var selectedFiles = visibleFiles.Where(x => x.IsSelected).ToList();
             if (selectedFiles.Count == 0)
             {
-                MessageBox.Show("삭제할 파일이 선택되지 않았습니다.\n현재 표시된 목록에서 지우고 싶은 파일의 체크박스를 확인해 주세요.", "알림", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show("지울 파일이 선택되지 않았습니다.\n목록에서 지우고 싶은 파일에 체크해 주세요.", "알림", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -572,28 +644,32 @@ namespace SystemCareSuite
             string selectedSizeText = CleanerTargetItem.FormatBytes(selectedTotalBytes);
 
             var confirm = MessageBox.Show(
-                $"선택한 {selectedFiles.Count:N0}개의 항목(약 {selectedSizeText})을 영구 삭제하시겠습니까?\n\n※ 임시/캐시 및 휴지통 파일은 삭제 후 복구할 수 없습니다.",
-                "클리너 삭제 확인",
+                $"선택한 {selectedFiles.Count:N0}개 항목(약 {selectedSizeText})을 완전히 지울까요?\n\n※ 지운 임시 파일과 휴지통 파일은 되살릴 수 없습니다.",
+                "파일 삭제 확인",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
 
             if (confirm != MessageBoxResult.Yes) return;
 
+            _isCleanerJobRunning = true;
             BtnScanCleaner.IsEnabled = false;
             BtnRunCleaner.IsEnabled = false;
             PbCleaner.Value = 0;
-            TxtCleanerStatus.Text = "파일 삭제 진행 중...";
+            UpdateTaskbarProgress(TaskbarItemProgressState.Normal, 0, "선택한 파일 지우는 중...");
+            TxtCleanerStatus.Text = "파일 지우는 중...";
             TxtCleanerLogStatus.Text = "정리 중...";
 
             // 실시간 상황을 볼 수 있도록 로그 탭으로 전환
             RbCleanerTabLog.IsChecked = true;
-            TxtCleanerLog.Text += $"\n[{DateTime.Now:HH:mm:ss}] 선택된 {selectedFiles.Count:N0}개 항목 삭제를 시작합니다...\n";
+            TxtCleanerLog.Text += $"\n[{DateTime.Now:HH:mm:ss}] 선택한 {selectedFiles.Count:N0}개 항목을 지우기 시작합니다...\n";
 
             try
             {
                 var progress = new Progress<(double Percent, string? Log)>(p =>
                 {
                     PbCleaner.Value = Math.Clamp(p.Percent, 0, 100);
+                    if (!_isSxsJobRunning)
+                        UpdateTaskbarProgress(TaskbarItemProgressState.Normal, p.Percent, "선택한 파일 지우는 중...");
                     if (!string.IsNullOrEmpty(p.Log))
                     {
                         TxtCleanerLog.Text += $"{p.Log}\n";
@@ -616,7 +692,7 @@ namespace SystemCareSuite
                     if (!t.IsSelected)
                     {
                         t.EstimatedBytes = 0;
-                        t.StatusText = "스캔 제외";
+                        t.StatusText = "제외됨";
                         continue;
                     }
 
@@ -633,10 +709,10 @@ namespace SystemCareSuite
                 TxtCleanerStatus.Text = $"정리 완료 ({finalSize} 확보)";
                 TxtCleanerLogStatus.Text = "정리 완료";
                 TxtCleanerLog.Text += "\n============================================\n";
-                TxtCleanerLog.Text += $"✨ 최종 정리 완료: {deletedCount:N0}개 삭제, {finalSize} 디스크 공간 확보\n";
+                TxtCleanerLog.Text += $"✨ 정리 완료! {deletedCount:N0}개 파일을 지워 {finalSize} 공간을 비웠습니다.\n";
                 if (failedCount > 0)
                 {
-                    TxtCleanerLog.Text += $"ℹ️ {failedCount:N0}개 파일은 다른 앱에서 사용 중(잠김)이어서 보존되었습니다.\n";
+                    TxtCleanerLog.Text += $"ℹ️ {failedCount:N0}개 파일은 다른 프로그램이 쓰고 있어서 그대로 남겨두었습니다.\n";
                 }
                 TxtCleanerLog.Text += "============================================\n\n";
                 SvCleanerLog.ScrollToBottom();
@@ -644,15 +720,17 @@ namespace SystemCareSuite
                 RefreshDrives();
 
                 MessageBox.Show(
-                    $"총 {deletedCount:N0}개의 파일이 성공적으로 삭제되었습니다.\n확보된 디스크 용량: {finalSize}",
+                    $"총 {deletedCount:N0}개 파일을 지웠습니다.\n비워진 공간: {finalSize}",
                     "정리 완료",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
             }
             finally
             {
+                _isCleanerJobRunning = false;
                 BtnScanCleaner.IsEnabled = true;
                 BtnRunCleaner.IsEnabled = true;
+                ResetTaskbarProgress();
             }
         }
 
@@ -678,7 +756,7 @@ namespace SystemCareSuite
             BtnViewActiveStartup.IsEnabled = false;
             BtnRegToggleStartup.IsEnabled = false;
             BtnRegClean.IsEnabled = false;
-            TxtRegStatus.Text = "🔍 레지스트리 정밀 스캔 중...";
+            TxtRegStatus.Text = "🔍 불필요한 레지스트리를 찾는 중...";
             TxtRegStatus.Foreground = AppBrushes.NeonCyan;
 
             try
@@ -693,12 +771,12 @@ namespace SystemCareSuite
                 TxtRegTotalCount.Text = _registryMasterList.Count.ToString("N0");
                 if (_registryMasterList.Count > 0)
                 {
-                    TxtRegStatus.Text = $"⚠️ {_registryMasterList.Count}개의 정리 대상 발견";
+                    TxtRegStatus.Text = $"⚠️ 정리할 수 있는 항목 {_registryMasterList.Count}개 발견";
                     TxtRegStatus.Foreground = AppBrushes.NeonAmber;
                 }
                 else
                 {
-                    TxtRegStatus.Text = "✅ 유령 레지스트리 없이 깨끗합니다!";
+                    TxtRegStatus.Text = "✅ 불필요한 레지스트리 없이 깨끗합니다!";
                     TxtRegStatus.Foreground = AppBrushes.NeonMint;
                 }
             }
@@ -717,7 +795,7 @@ namespace SystemCareSuite
             BtnViewActiveStartup.IsEnabled = false;
             BtnRegToggleStartup.IsEnabled = false;
             BtnRegClean.IsEnabled = false;
-            TxtRegStatus.Text = "🚀 시작프로그램(정상/중지) 조회 중...";
+            TxtRegStatus.Text = "🚀 시작 프로그램 목록 불러오는 중...";
 
             try
             {
@@ -754,7 +832,7 @@ namespace SystemCareSuite
 
             if (targets.Count == 0)
             {
-                MessageBox.Show("사용/중지 상태를 전환할 시작프로그램 항목을 체크하거나 행을 선택해 주세요.\n(먼저 [🚀 시작앱 조회]를 눌러 목록을 불러올 수 있습니다.)", "알림", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show("켜거나 끌 시작 프로그램에 체크하거나 항목을 선택해 주세요.\n(먼저 [🚀 시작 프로그램]을 눌러 목록을 불러올 수 있습니다.)", "알림", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -782,18 +860,18 @@ namespace SystemCareSuite
 
             if (toggled > 0)
             {
-                TxtRegStatus.Text = $"🔄 {toggled}개 상태 전환 완료 (사용 {activeCount} · 중지 {disabledCount})";
+                TxtRegStatus.Text = $"🔄 {toggled}개 변경 완료 (켜짐 {activeCount} · 꺼짐 {disabledCount})";
                 TxtRegStatus.Foreground = AppBrushes.NeonMint;
             }
             else
             {
-                TxtRegStatus.Text = "⚠️ 시작프로그램 상태를 전환하지 못했습니다.";
+                TxtRegStatus.Text = "⚠️ 시작앱 상태를 바꾸지 못했습니다.";
                 TxtRegStatus.Foreground = AppBrushes.NeonCrimson;
             }
 
             if (errors.Count > 0)
             {
-                MessageBox.Show(string.Join("\n", errors), "일부 항목 전환 실패", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(string.Join("\n", errors), "일부 항목 변경 실패", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 
@@ -804,16 +882,16 @@ namespace SystemCareSuite
 
             if (targets.Count == 0)
             {
-                MessageBox.Show("정리할 레지스트리 항목을 선택해 주세요.", "알림", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show("정리할 항목에 먼저 체크해 주세요.", "알림", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
             bool hasActiveStartup = targets.Any(x => x.Category is "정상 시작앱" or "중지된 시작앱");
             string confirmMsg = hasActiveStartup
-                ? $"선택한 {targets.Count}개 항목 중 시작프로그램이 포함되어 있습니다.\n(삭제 대신 [🔄 사용/중지 전환]을 사용할 수도 있습니다.)\n\n정리 전 백업 파일을 자동 생성한 후 삭제할까요?"
-                : $"선택한 {targets.Count}개의 불필요한 레지스트리 항목을 삭제하시겠습니까?\n(정리 직전 Backups 폴더에 복구 백업이 자동 저장됩니다.)";
+                ? $"선택한 {targets.Count}개 항목 중에 PC를 켤 때 실행되는 시작앱이 포함되어 있습니다.\n(완전히 지우지 않고 [🔄 켜기/끄기] 버튼으로 잠시 끌 수도 있습니다.)\n\n되돌릴 수 있는 백업 파일을 만든 뒤 삭제할까요?"
+                : $"선택한 {targets.Count}개의 불필요한 설정 기록을 삭제할까요?\n(삭제하기 직전에 Backups 폴더에 복구용 백업 파일이 자동으로 저장됩니다.)";
 
-            if (MessageBox.Show(confirmMsg, "레지스트리 정리 확인", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            if (MessageBox.Show(confirmMsg, "설정 항목 정리 확인", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
                 return;
 
             bool hasRegistryItems = targets.Any(x => !x.KeyPath.EndsWith("StartupFolder", StringComparison.OrdinalIgnoreCase));
@@ -830,8 +908,8 @@ namespace SystemCareSuite
             if (regBackupFailed || startupBackupFailed)
             {
                 var proceed = MessageBox.Show(
-                    "정리 전 백업 파일 생성에 실패했습니다.\n백업 없이 그대로 삭제를 진행하시겠습니까?",
-                    "백업 실패 경고",
+                    "정리 전에 복구용 백업 파일을 만들지 못했습니다.\n백업 없이 그대로 삭제를 진행할까요?",
+                    "백업 실패 안내",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Warning);
                 if (proceed != MessageBoxResult.Yes)
@@ -857,9 +935,9 @@ namespace SystemCareSuite
 
             string backupInfo = (regBackupPath != null, startupBackupDir != null) switch
             {
-                (true, true) => " (.reg 및 시작파일 백업 저장됨)",
-                (true, false) => " (.reg 백업 저장됨)",
-                (false, true) => " (시작파일 백업 저장됨)",
+                (true, true) => " (복구용 백업 파일 저장됨)",
+                (true, false) => " (복구용 백업 파일 저장됨)",
+                (false, true) => " (시작앱 백업 저장됨)",
                 _ => string.Empty
             };
             TxtRegStatus.Text = $"✅ {deleted}개 정리 완료{backupInfo}";
@@ -1131,20 +1209,20 @@ namespace SystemCareSuite
                 var (isBusy, busySummary) = await GetBusyDismBackgroundProcessesAsync();
                 if (isBusy)
                 {
-                    AppendSxsLog($"⚠️ [자동 감지] 백그라운드에서 Windows 모듈 작업({busySummary})이 이미 실행 중입니다.", Brushes.Gold);
+                    AppendSxsLog($"⚠️ 지금 Windows가 뒤에서 다른 업데이트 관련 작업({busySummary})을 진행하고 있습니다.", Brushes.Gold);
                     var choice = MessageBox.Show(
-                        $"현재 백그라운드에서 DISM 또는 Windows 업데이트 모듈({busySummary})이 이미 작업 중입니다.\n" +
-                        "이 상태에서 바로 실행하면 앞선 작업이 끝날 때까지 0%에서 오래 대기할 수 있습니다.\n\n" +
-                        "• [예]: 백그라운드 작업이 끝날 때까지 자동으로 기다린 뒤 시작 (권장)\n" +
-                        "• [아니요]: 기다리지 않고 지금 즉시 실행\n" +
-                        "• [취소]: 작업 실행 취소",
-                        "⚠️ 백그라운드 DISM 작업 감지",
+                        $"지금 Windows가 뒤에서 다른 업데이트 작업({busySummary})을 하고 있습니다.\n" +
+                        "이 상태에서 바로 시작하면 앞선 작업이 끝날 때까지 0%에서 오래 기다릴 수 있습니다.\n\n" +
+                        "• [예]: 앞선 작업이 끝날 때까지 자동으로 기다렸다가 시작 (추천)\n" +
+                        "• [아니요]: 기다리지 않고 지금 바로 시작\n" +
+                        "• [취소]: 이번에는 실행하지 않기",
+                        "⚠️ Windows가 다른 작업 중입니다",
                         MessageBoxButton.YesNoCancel,
                         MessageBoxImage.Warning);
 
                     if (choice == MessageBoxResult.Cancel)
                     {
-                        AppendSxsLog("ℹ️ 백그라운드 작업 감지로 인해 실행을 취소했습니다.", Brushes.Orange);
+                        AppendSxsLog("ℹ️ 다른 작업이 진행 중이어서 실행을 취소했습니다.", Brushes.Orange);
                         await RefreshSxsIdleStatusAsync();
                         return -1;
                     }
@@ -1155,11 +1233,12 @@ namespace SystemCareSuite
                         SetSxsButtonsState(idle: false);
                         PbSxs.IsIndeterminate = true;
                         PbSxs.Value = 0;
+                        UpdateTaskbarProgress(TaskbarItemProgressState.Paused, 100, $"{jobTitle} (앞선 작업 대기 중...)");
 
                         var waitCts = new CancellationTokenSource();
                         _activeDismWaitCts = waitCts;
                         DateTime waitStart = DateTime.Now;
-                        AppendSxsLog($"⏳ 백그라운드 작업({busySummary})이 끝날 때까지 자동 대기합니다. (중지 버튼으로 대기 취소 가능)", Brushes.DeepSkyBlue);
+                        AppendSxsLog("⏳ 앞선 Windows 작업이 끝날 때까지 기다립니다. (중지 버튼으로 취소할 수 있습니다)", Brushes.DeepSkyBlue);
 
                         try
                         {
@@ -1176,20 +1255,21 @@ namespace SystemCareSuite
                                 }
 
                                 var waitElapsed = DateTime.Now - waitStart;
-                                TxtSxsProgressStatus.Text = $"백그라운드 작업({currentSummary}) 종료 대기 중... (경과: {waitElapsed:mm\\:ss})";
+                                TxtSxsProgressStatus.Text = $"앞선 Windows 작업이 끝나기를 기다리는 중... (경과: {waitElapsed:mm\\:ss})";
                                 TxtSxsProgressStatus.Foreground = AppBrushes.NeonAmber;
 
                                 await Task.Delay(2000, waitCts.Token);
                             }
 
-                            AppendSxsLog($"✅ 백그라운드 작업이 종료되어 [{jobTitle}] 작업을 바로 시작합니다.", Brushes.SpringGreen);
+                            AppendSxsLog($"✅ 앞선 작업이 끝나서 [{jobTitle}] 작업을 바로 시작합니다.", Brushes.SpringGreen);
                         }
                         catch (OperationCanceledException)
                         {
-                            AppendSxsLog("🛑 사용자에 의해 백그라운드 작업 대기가 취소되었습니다.", Brushes.OrangeRed);
+                            AppendSxsLog("🛑 대기를 취소했습니다.", Brushes.OrangeRed);
                             _isSxsJobRunning = false;
                             PbSxs.IsIndeterminate = false;
                             PbSxs.Value = 0;
+                            ResetTaskbarProgress();
                             SetSxsButtonsState(idle: true);
                             await RefreshSxsIdleStatusAsync();
                             return -1;
@@ -1211,25 +1291,26 @@ namespace SystemCareSuite
             SetSxsButtonsState(idle: false);
             PbSxs.IsIndeterminate = true;
             PbSxs.Value = 0;
+            UpdateTaskbarProgress(TaskbarItemProgressState.Indeterminate, 0, $"{jobTitle} 진행 중...");
             TxtSxsProgressStatus.Foreground = AppBrushes.NeonCyan;
             DateTime startTime = DateTime.Now;
             TxtSxsProgressStatus.Text = $"{jobTitle} 준비 중... (00:00)";
-            AppendSxsLog($"🚀 [{jobTitle}] 작업을 시작합니다. ({fileName} {arguments})", Brushes.DeepSkyBlue);
+            AppendSxsLog($"🚀 [{jobTitle}] 작업을 시작합니다.", Brushes.DeepSkyBlue);
             _dismLogBuffer.Clear();
 
             if (!isSfc && arguments.Contains("/AnalyzeComponentStore", StringComparison.OrdinalIgnoreCase))
             {
-                AppendSxsLog("💡 [안내] 최신 Windows 11은 백그라운드 절전 모드(EcoQoS)로 고압축 누적 업데이트 패키지(MumX)를 전수 대조하므로 분석에 5~15분 정도 소요될 수 있습니다.", Brushes.DeepSkyBlue);
-                AppendSxsLog("💡 진행률이 특정 구간(예: 10%~20%)에서 수 분간 멈춰 보여도 정상 계산 중이니 안심하고 기다려 주세요.", Brushes.DeepSkyBlue);
+                AppendSxsLog("💡 [안내] Windows가 업데이트 백업 파일을 하나씩 꼼꼼히 확인하므로 5~15분 정도 걸릴 수 있습니다.", Brushes.DeepSkyBlue);
+                AppendSxsLog("💡 진행률이 특정 숫자(예: 10%~20%)에서 몇 분간 멈춰 보여도 열심히 계산 중이니 안심하고 기다려 주세요.", Brushes.DeepSkyBlue);
             }
             else if (!isSfc && arguments.Contains("/StartComponentCleanup", StringComparison.OrdinalIgnoreCase))
             {
-                AppendSxsLog("💡 [안내] WinSxS 정리는 시스템 파일 및 수십만 개의 백업 링크를 전수 대조·압축·정리하므로 용량에 따라 5분~20분 이상 소요될 수 있습니다.", Brushes.DeepSkyBlue);
-                AppendSxsLog("💡 초기 2~4분간은 준비 및 의존성 계산 단계로 진행률이 0%에 머무를 수 있습니다. PC가 멈춘 것이 아니니 안심하고 기다려 주세요.", Brushes.DeepSkyBlue);
+                AppendSxsLog("💡 [안내] 오래된 업데이트 파일을 확인하고 정리하는 작업은 용량에 따라 5~20분 이상 걸릴 수 있습니다.", Brushes.DeepSkyBlue);
+                AppendSxsLog("💡 처음 2~4분 동안은 준비 단계라 0%에 머무를 수 있습니다. PC가 멈춘 것이 아니니 안심하고 기다려 주세요.", Brushes.DeepSkyBlue);
             }
             else if (isSfc || arguments.Contains("/RestoreHealth", StringComparison.OrdinalIgnoreCase))
             {
-                AppendSxsLog("💡 [안내] Windows 시스템 파일 및 이미지 무결성 검사는 환경에 따라 5~15분 정도 소요될 수 있습니다.", Brushes.DeepSkyBlue);
+                AppendSxsLog("💡 [안내] Windows 시스템 파일 검사 및 복구는 PC 환경에 따라 5~15분 정도 걸릴 수 있습니다.", Brushes.DeepSkyBlue);
             }
 
             int exitCode = -1;
@@ -1260,13 +1341,13 @@ namespace SystemCareSuite
                         if (lastPercentage >= 0)
                         {
                             TxtSxsProgressStatus.Text = isAnalyze && isQuietPeriod
-                                ? $"{jobTitle}: {lastPercentage:F1}% · 패키지 정밀 대조 중... (경과: {elapsed:mm\\:ss})"
+                                ? $"{jobTitle}: {lastPercentage:F1}% · 파일 꼼꼼히 확인 중... (경과: {elapsed:mm\\:ss})"
                                 : $"{jobTitle}: {lastPercentage:F1}% 진행 중... (경과: {elapsed:mm\\:ss})";
                         }
                         else
                         {
                             TxtSxsProgressStatus.Text = isAnalyze
-                                ? $"WinSxS 저장소 상태 분석 중... (경과: {elapsed:mm\\:ss})"
+                                ? $"업데이트 백업 저장공간 확인 중... (경과: {elapsed:mm\\:ss})"
                                 : $"{jobTitle} 진행 중... (경과: {elapsed:mm\\:ss})";
                         }
                     });
@@ -1288,7 +1369,7 @@ namespace SystemCareSuite
                                 var (tiActive, tiMemMb) = await SampleActiveTiWorkerAsync(250, cts.Token);
                                 if (tiActive)
                                 {
-                                    statusSuffix = $"(TiWorker 정상 가동 중 · 메모리 약 {tiMemMb:F0} MB, 경과: {elapsed:mm\\:ss})";
+                                    statusSuffix = $"(Windows 정상 작업 중, 경과: {elapsed:mm\\:ss})";
                                 }
                             }
                             catch (OperationCanceledException)
@@ -1298,21 +1379,21 @@ namespace SystemCareSuite
                         }
 
                         string hint = isSfc
-                            ? "⏳ [작업 진행 중] Windows 리소스 보호가 보호된 시스템 파일의 무결성을 계속 검증하고 있습니다."
+                            ? "⏳ [진행 중] Windows가 중요한 시스템 파일에 문제가 없는지 계속 검사하고 있습니다."
                             : isAnalyze
                                 ? reminderMinute switch
                                 {
-                                    1 => "⏳ [작업 진행 중] Windows 모듈 작업자(TiWorker)가 WinSxS 폴더 트리와 구성 요소를 스캔하고 있습니다.",
-                                    2 => "⏳ [작업 진행 중] 하드링크 공유 용량 및 패키지 종속성을 정밀 계산하고 있습니다.",
-                                    3 => "⏳ [작업 진행 중] 최신 누적 업데이트 압축 컨테이너(MumX) 내부 패키지를 대조 중입니다. (절전 모드로 인해 수 분 이상 소요될 수 있습니다)",
-                                    _ => "⏳ [작업 진행 중] 대용량 누적 업데이트 패키지(MumX) 정밀 대조가 계속 진행 중입니다. 잠시만 더 기다려 주세요."
+                                    1 => "⏳ [진행 중] Windows가 업데이트 백업 폴더를 차근차근 살펴보고 있습니다.",
+                                    2 => "⏳ [진행 중] 기본 파일과 겹치는 용량 및 지워도 되는 용량을 계산하고 있습니다.",
+                                    3 => "⏳ [진행 중] 큰 업데이트 압축 파일의 내부를 확인하고 있습니다. 몇 분 더 걸릴 수 있습니다.",
+                                    _ => "⏳ [진행 중] 계속 꼼꼼하게 확인하고 있습니다. 멈춘 것이 아니니 조금만 더 기다려 주세요."
                                 }
                                 : reminderMinute switch
                                 {
-                                    1 => "⏳ [작업 진행 중] Windows 모듈 작업자(TiWorker)가 백그라운드에서 작업을 정상 수행하고 있습니다.",
-                                    2 => "⏳ [작업 진행 중] 시스템 구성 요소 검사 및 정리를 계속 진행하고 있습니다.",
-                                    3 => "⏳ [작업 진행 중] 대용량 패키지 처리가 진행 중입니다. 최대 10~20분 소요될 수 있습니다.",
-                                    _ => "⏳ [작업 진행 중] 작업이 안전하게 진행 중입니다. 잠시만 더 기다려 주세요."
+                                    1 => "⏳ [진행 중] Windows가 뒤에서 정상적으로 작업을 진행하고 있습니다.",
+                                    2 => "⏳ [진행 중] 오래된 업데이트 파일을 확인하고 정리하는 중입니다.",
+                                    3 => "⏳ [진행 중] 큰 업데이트 파일들을 처리 중입니다. 10~20분 정도 걸릴 수 있습니다.",
+                                    _ => "⏳ [진행 중] 안전하게 작업 중입니다. 조금만 더 기다려 주세요."
                                 };
                         AppendSxsLog($"{hint} {statusSuffix}", Brushes.DeepSkyBlue);
                     }
@@ -1342,6 +1423,7 @@ namespace SystemCareSuite
                         if (PbSxs.IsIndeterminate)
                             PbSxs.IsIndeterminate = false;
                         PbSxs.Value = capturedPct;
+                        UpdateTaskbarProgress(TaskbarItemProgressState.Normal, capturedPct, $"{jobTitle}: {capturedPct:F1}%");
                         var elapsed = DateTime.Now - startTime;
                         TxtSxsProgressStatus.Text = $"{jobTitle}: {capturedPct:F1}% 진행 중... (경과: {elapsed:mm\\:ss})";
                     });
@@ -1424,19 +1506,19 @@ namespace SystemCareSuite
                 // 종료 코드에 따라 성공/재부팅 필요/실패를 명확히 안내
                 if (exitCode == 0)
                 {
-                    AppendSxsLog($"✅ [{jobTitle}] 작업이 정상 종료되었습니다. (종료 코드 0)", Brushes.SpringGreen);
+                    AppendSxsLog($"✅ [{jobTitle}] 작업이 무사히 끝났습니다.", Brushes.SpringGreen);
                 }
                 else if (exitCode == 3010)
                 {
-                    AppendSxsLog($"🔄 [{jobTitle}] 작업은 끝났지만 재부팅이 필요합니다. (종료 코드 3010) PC를 재시작하면 정리가 마무리됩니다.", Brushes.Gold);
+                    AppendSxsLog($"🔄 [{jobTitle}] 작업이 끝났습니다! PC를 한 번 다시 시작하면 정리가 완전히 마무리됩니다.", Brushes.Gold);
                 }
                 else if (exitCode == -1)
                 {
-                    AppendSxsLog($"❌ [{jobTitle}] 작업이 정상적으로 끝나지 않았습니다. (실행 오류 또는 사용자 중지)", Brushes.Tomato);
+                    AppendSxsLog($"❌ [{jobTitle}] 작업이 중간에 멈추거나 취소되었습니다.", Brushes.Tomato);
                 }
                 else
                 {
-                    AppendSxsLog($"❌ [{jobTitle}] 작업이 실패했습니다. (종료 코드 {exitCode} / 0x{exitCode:X8}) 위의 오류 메시지를 확인하세요. 재부팅 후 다시 시도하면 해결되는 경우가 많습니다.", Brushes.Tomato);
+                    AppendSxsLog($"❌ [{jobTitle}] 작업에 문제가 생겼습니다. (오류 번호: {exitCode}) 위 내용을 확인하시거나 PC를 다시 시작한 뒤 시도해 보세요.", Brushes.Tomato);
                 }
 
                 PbSxs.Value = (exitCode is 0 or 3010 ? 100 : 0);
@@ -1445,6 +1527,7 @@ namespace SystemCareSuite
             {
                 _isSxsJobRunning = false;
                 PbSxs.IsIndeterminate = false;
+                ResetTaskbarProgress();
                 SetSxsButtonsState(idle: true);
                 TxtSxsProgressStatus.Text = "대기 중...";
                 TxtSxsProgressStatus.Foreground = AppBrushes.NeonCyan;
@@ -1549,10 +1632,10 @@ namespace SystemCareSuite
         // 저장소 분석을 실행하고 "실제 크기"(MB)를 반환
         private async Task<double?> AnalyzeSxsAsync(bool checkBackgroundBusy = true)
         {
-            int code = await RunDismAsync("/Online /Cleanup-Image /AnalyzeComponentStore", "WinSxS 저장소 분석", checkBackgroundBusy);
+            int code = await RunDismAsync("/Online /Cleanup-Image /AnalyzeComponentStore", "업데이트 백업 저장소 분석", checkBackgroundBusy);
             double? actualMb = ParseDismOutput(_dismLogBuffer.ToString());
             if (code == 0)
-                AppendSxsLog("✅ 구성 요소 저장소 분석이 완료되었습니다.", Brushes.SpringGreen);
+                AppendSxsLog("✅ 저장소 분석이 완료되었습니다.", Brushes.SpringGreen);
             if (actualMb.HasValue)
                 _lastActualSizeMb = actualMb;
             _lastDismMode = string.Empty;
@@ -1575,59 +1658,59 @@ namespace SystemCareSuite
             if (code != 0 && code != 3010)
                 return;
 
-            AppendSxsLog("🔍 정리 결과 확인을 위해 최신 상태를 다시 분석합니다...", Brushes.Gold);
+            AppendSxsLog("🔍 얼마나 줄었는지 확인하기 위해 저장소를 다시 분석합니다...", Brushes.Gold);
             double? afterMb = await AnalyzeSxsAsync(checkBackgroundBusy: false);
 
             if (beforeMb.HasValue && afterMb.HasValue)
             {
                 double freed = beforeMb.Value - afterMb.Value;
                 if (freed >= 1)
-                    AppendSxsLog($"🎉 정리 결과: {FormatMb(beforeMb.Value)} → {FormatMb(afterMb.Value)} (약 {FormatMb(freed)} 확보)", Brushes.SpringGreen);
+                    AppendSxsLog($"🎉 정리 결과: {FormatMb(beforeMb.Value)} → {FormatMb(afterMb.Value)} (약 {FormatMb(freed)} 비워짐)", Brushes.SpringGreen);
                 else
                 {
                     AppendSxsLog($"ℹ️ 정리 결과: {FormatMb(beforeMb.Value)} → {FormatMb(afterMb.Value)} (변화 없음)", Brushes.Orange);
                     if (mode == "ResetBase")
                     {
                         // 심층 정리까지 했는데도 변화가 없는 경우: 사용자가 헷갈리지 않도록 안내
-                        AppendSxsLog("💡 안내: 심층 정리까지 마쳤는데도 용량이 그대로라면, 남은 용량은 Windows가 업데이트·복구를 위해 꼭 보관하는 파일입니다.", Brushes.DeepSkyBlue);
-                        AppendSxsLog("   더 줄일 수 있는 용량이 거의 없는 정상 상태이므로 추가 정리는 필요하지 않습니다. ('정리 권장: 예' 표시가 계속 남아 있어도 괜찮습니다.)", Brushes.DeepSkyBlue);
+                        AppendSxsLog("💡 안내: 강력 정리까지 했는데도 용량이 그대로라면, 남은 파일은 Windows가 꼭 보관해야 하는 파일입니다.", Brushes.DeepSkyBlue);
+                        AppendSxsLog("   더 줄일 용량이 없는 정상 상태이므로 추가로 정리하지 않아도 괜찮습니다. ('정리 권장됨' 표시가 남아 있어도 걱정 마세요.)", Brushes.DeepSkyBlue);
                     }
                     else
                     {
-                        AppendSxsLog("💡 안내: 일반 정리로 줄일 수 있는 용량이 더 없습니다. 더 줄이고 싶다면 '심층 정리(ResetBase)'를 시도해 보세요.", Brushes.DeepSkyBlue);
+                        AppendSxsLog("💡 안내: 안전 정리로 더 줄일 수 있는 용량이 없습니다. 더 많이 줄이고 싶다면 [강력 정리]를 이용해 보세요.", Brushes.DeepSkyBlue);
                     }
                 }
             }
             else if (code == 0 || code == 3010)
             {
-                AppendSxsLog("ℹ️ 정리 전 분석 기록이 없어 용량 비교는 생략했습니다. (다음부터는 '저장소 분석' 후 정리하면 전/후 비교가 표시됩니다.)", Brushes.Orange);
+                AppendSxsLog("ℹ️ 정리 전 분석 기록이 없어 용량 비교는 건너뛰었습니다. (다음부터 [저장소 분석] 후 정리하면 전·후 비교가 표시됩니다.)", Brushes.Orange);
             }
         }
 
         private async void BtnSxsCleanup_Click(object sender, RoutedEventArgs e)
         {
             _lastDismMode = "Cleanup";
-            await RunCleanupAndCompareAsync("/Online /Cleanup-Image /StartComponentCleanup", "WinSxS 일반 정리");
+            await RunCleanupAndCompareAsync("/Online /Cleanup-Image /StartComponentCleanup", "안전 정리");
         }
 
         private async void BtnSxsResetBase_Click(object sender, RoutedEventArgs e)
         {
-            string warn = "심층 정리(/ResetBase)를 수행하면 이전에 설치된 Windows 업데이트를 제거(롤백)할 수 없게 됩니다.\n가장 많은 용량을 확보할 수 있습니다. 진행하시겠습니까?";
-            if (MessageBox.Show(warn, "⚠️ 심층 정리 확인", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            string warn = "강력 정리를 하면 용량을 가장 많이 줄일 수 있지만,\n이전에 설치한 Windows 업데이트를 지우고 예전 상태로 되돌릴 수는 없게 됩니다.\n\n그래도 진행할까요?";
+            if (MessageBox.Show(warn, "⚠️ 강력 정리 확인", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
                 return;
 
             _lastDismMode = "ResetBase";
-            await RunCleanupAndCompareAsync("/Online /Cleanup-Image /StartComponentCleanup /ResetBase", "WinSxS 심층 정리 (ResetBase)");
+            await RunCleanupAndCompareAsync("/Online /Cleanup-Image /StartComponentCleanup /ResetBase", "강력 정리");
         }
 
         private async void BtnSxsSfc_Click(object sender, RoutedEventArgs e)
         {
-            await RunSystemToolAsync("sfc.exe", "/scannow", "SFC 시스템 파일 검사", isSfc: true);
+            await RunSystemToolAsync("sfc.exe", "/scannow", "시스템 파일 검사·복구", isSfc: true);
         }
 
         private async void BtnSxsRestoreHealth_Click(object sender, RoutedEventArgs e)
         {
-            await RunDismAsync("/Online /Cleanup-Image /RestoreHealth", "DISM 시스템 이미지 복구");
+            await RunDismAsync("/Online /Cleanup-Image /RestoreHealth", "시스템 이미지 복구");
         }
 
         private void BtnSxsCancel_Click(object sender, RoutedEventArgs e)
@@ -1644,8 +1727,8 @@ namespace SystemCareSuite
                 if (_activeDismProcess != null && !_activeDismProcess.HasExited)
                 {
                     _activeDismProcess.Kill(entireProcessTree: true);
-                    AppendSxsLog("🛑 사용자에 의해 작업이 중지되었습니다.", Brushes.OrangeRed);
-                    AppendSxsLog("ℹ️ Windows 시스템 모듈이 백그라운드 작업을 안전하게 롤백/정리하는 데 수십 초 정도 소요될 수 있습니다.", Brushes.Orange);
+                    AppendSxsLog("🛑 작업을 중지했습니다.", Brushes.OrangeRed);
+                    AppendSxsLog("ℹ️ Windows가 하던 작업을 안전하게 마무리하는 데 1분 가까이 걸릴 수 있습니다.", Brushes.Orange);
                 }
             }
             catch (Exception ex)

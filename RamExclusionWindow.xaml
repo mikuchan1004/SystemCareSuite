@@ -4,7 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="RAM 부스트 제외 프로그램 (화이트리스트) 설정"
+        Title="메모리 정리에서 제외할 프로그램 설정"
         Width="820" Height="580"
         MinWidth="760" MinHeight="500"
         WindowStartupLocation="CenterOwner"
@@ -26,9 +26,9 @@
             <StackPanel>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="🛡️" FontSize="20" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="RAM 부스트 제외 프로그램 (화이트리스트)" FontSize="18" FontWeight="ExtraBold" Foreground="#00F0FF" VerticalAlignment="Center"/>
+                    <TextBlock Text="메모리 정리에서 제외할 프로그램" FontSize="18" FontWeight="ExtraBold" Foreground="#00F0FF" VerticalAlignment="Center"/>
                 </StackPanel>
-                <TextBlock Text="원클릭 RAM 부스트 실행 시 메모리(워킹셋)를 비우지 않고 온전히 유지할 프로세스를 지정합니다." FontSize="12.5" Foreground="#8B949E" Margin="0,4,0,0"/>
+                <TextBlock Text="메모리 정리를 실행할 때 건드리지 않고 그대로 유지할 프로그램을 고릅니다. (게임·방송 앱 등)" FontSize="12.5" Foreground="#8B949E" Margin="0,4,0,0"/>
             </StackPanel>
         </Grid>
 
@@ -44,12 +44,10 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="직접 추가:" FontSize="13" FontWeight="SemiBold" Foreground="#8B949E" VerticalAlignment="Center" Margin="0,0,8,0"/>
                 <TextBox Grid.Column="1" x:Name="TxtCustomProcessName"
-                         Background="#0B0F17" Foreground="#F0F6FC" BorderBrush="#30405A" BorderThickness="1"
                          Padding="8,5" FontSize="13" VerticalContentAlignment="Center"
-                         ToolTip="예: game, obs64, devenv, chrome (.exe 제외 또는 포함 가능)"/>
-                <TextBlock Grid.Column="2" Text="별칭(선택):" FontSize="13" Foreground="#8B949E" VerticalAlignment="Center" Margin="10,0,8,0"/>
+                         ToolTip="예: game, obs64, chrome (.exe를 붙여도 되고 빼도 됩니다)"/>
+                <TextBlock Grid.Column="2" Text="표시 이름(선택):" FontSize="13" Foreground="#8B949E" VerticalAlignment="Center" Margin="10,0,8,0"/>
                 <TextBox Grid.Column="3" x:Name="TxtCustomDisplayName"
-                         Background="#0B0F17" Foreground="#F0F6FC" BorderBrush="#30405A" BorderThickness="1"
                          Padding="8,5" FontSize="13" VerticalContentAlignment="Center"
                          ToolTip="예: 고사양 게임, 방송 프로그램 등"/>
                 <Button Grid.Column="4" Content="➕ 등록" Style="{StaticResource NeonActionButton}" Padding="14,6" FontSize="12" Margin="10,0,0,0" Click="BtnAddCustom_Click"/>
@@ -78,20 +76,42 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="⚡ 현재 실행 중인 프로세스" FontSize="13.5" FontWeight="Bold" Foreground="#00F0FF" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="0" Text="⚡ 실행 중인 프로그램" FontSize="13.5" FontWeight="Bold" Foreground="#00F0FF" VerticalAlignment="Center"/>
                         <Button Grid.Column="1" Content="🔄 갱신" Style="{StaticResource OutlineActionButton}" Padding="8,3" FontSize="11" Click="BtnRefreshRunning_Click"/>
                     </Grid>
 
                     <!-- Filter Box -->
                     <TextBox Grid.Row="1" x:Name="TxtSearchRunning"
-                             Background="#0B0F17" Foreground="#F0F6FC" BorderBrush="#30405A" BorderThickness="1"
                              Padding="8,4" FontSize="12.5" Margin="0,0,0,8"
                              TextChanged="TxtSearchRunning_TextChanged"/>
 
                     <ListBox Grid.Row="2" x:Name="LbRunningProcesses"
-                             Background="#880E1420" BorderBrush="#25354D" BorderThickness="1"
-                             Foreground="#F0F6FC" FontSize="13"
+                             Background="#880A101A" BorderBrush="#26FFFFFF" BorderThickness="1"
+                             Foreground="#F0F6FC" FontSize="13" Padding="4"
                              MouseDoubleClick="LbRunningProcesses_MouseDoubleClick">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="Cursor" Value="Hand"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="ItemBd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="6,5" Margin="0,1">
+                                                <ContentPresenter/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="ItemBd" Property="Background" Value="#1E2E48"/>
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="ItemBd" Property="Background" Value="#2800F0FF"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <Grid Margin="4,2">
@@ -122,10 +142,10 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="🛡️ 부스트 제외 목록" FontSize="13.5" FontWeight="Bold" Foreground="#00E5A3" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="0" Text="🛡️ 정리에서 제외할 목록" FontSize="13.5" FontWeight="Bold" Foreground="#00E5A3" VerticalAlignment="Center"/>
                         <StackPanel Grid.Column="1" Orientation="Horizontal">
-                            <Button Content="모두 활성화" Style="{StaticResource OutlineActionButton}" Padding="8,3" FontSize="11" Margin="0,0,4,0" Click="BtnEnableAll_Click"/>
-                            <Button Content="모두 해제" Style="{StaticResource OutlineActionButton}" Padding="8,3" FontSize="11" Click="BtnDisableAll_Click"/>
+                            <Button Content="모두 켜기" Style="{StaticResource OutlineActionButton}" Padding="8,3" FontSize="11" Margin="0,0,4,0" Click="BtnEnableAll_Click"/>
+                            <Button Content="모두 끄기" Style="{StaticResource OutlineActionButton}" Padding="8,3" FontSize="11" Click="BtnDisableAll_Click"/>
                         </StackPanel>
                     </Grid>
 
@@ -134,7 +154,7 @@
                         <ItemsControl x:Name="IcExcludedItems">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="#990E1420" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,4,6">
+                                    <Border Style="{StaticResource InteractiveRowCardStyle}" Padding="10,8" Margin="0,0,6,6">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto"/>
@@ -143,7 +163,7 @@
                                             </Grid.ColumnDefinitions>
                                             <CheckBox Grid.Column="0" IsChecked="{Binding IsEnabled, UpdateSourceTrigger=PropertyChanged}"
                                                       Click="ChkExclusionItem_Click"
-                                                      VerticalAlignment="Center" Margin="0,0,10,0" ToolTip="제외 활성 여부 토글"/>
+                                                      VerticalAlignment="Center" Margin="0,0,10,0" ToolTip="체크하면 메모리 정리 때 이 프로그램을 건드리지 않습니다"/>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding ProcessName}" FontSize="13" FontWeight="Bold" Foreground="#00F0FF"/>
                                                 <TextBlock Text="{Binding DisplayName}" FontSize="11.5" Foreground="#8B949E" Margin="0,2,0,0"/>
@@ -169,7 +189,7 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="0" Text="💡 팁: 왼쪽 프로세스를 더블 클릭하면 제외 목록에 즉시 추가됩니다." FontSize="12" Foreground="#6E7681" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="0" Text="💡 팁: 왼쪽 목록에서 프로그램을 더블 클릭하면 바로 제외 목록에 들어갑니다." FontSize="12" Foreground="#6E7681" VerticalAlignment="Center"/>
             <Button Grid.Column="1" Content="💾 저장 후 닫기" Style="{StaticResource NeonActionButton}" Padding="20,8" FontSize="13" Click="BtnSaveAndClose_Click"/>
         </Grid>
     </Grid>

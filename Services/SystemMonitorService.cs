@@ -232,7 +232,7 @@ namespace SystemCareSuite.Services
             errorMessage = string.Empty;
             if (pid == Environment.ProcessId)
             {
-                errorMessage = "현재 실행 중인 SystemCareSuite는 종료할 수 없습니다.";
+                errorMessage = "지금 사용 중인 이 프로그램(SystemCareSuite)은 끝낼 수 없습니다.";
                 return false;
             }
 
@@ -241,7 +241,7 @@ namespace SystemCareSuite.Services
                 using var proc = Process.GetProcessById(pid);
                 if (ProtectedSystemProcesses.Contains(proc.ProcessName))
                 {
-                    errorMessage = $"'{proc.ProcessName}'은(는) Windows 핵심 시스템 프로세스이므로 종료할 수 없습니다.";
+                    errorMessage = $"'{proc.ProcessName}'은(는) Windows가 돌아가는 데 꼭 필요한 핵심 프로그램이라 끝낼 수 없습니다.";
                     return false;
                 }
 
